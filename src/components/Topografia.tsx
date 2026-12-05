@@ -31,9 +31,11 @@ function curva(cx: number, cy: number, raio: number, semente: number) {
 interface TopografiaProps {
   semente?: number
   className?: string
+  /** As curvas "respiram" em ondas a partir de cada centro, como água. */
+  animada?: boolean
 }
 
-export default function Topografia({ semente = 1, className = '' }: TopografiaProps) {
+export default function Topografia({ semente = 1, className = '', animada = false }: TopografiaProps) {
   const caminhos = useMemo(() => {
     const centros: [number, number][] = [
       [220, 180],
@@ -41,14 +43,30 @@ export default function Topografia({ semente = 1, className = '' }: TopografiaPr
       [560, 760],
     ]
     return centros.flatMap(([cx, cy], k) =>
-      Array.from({ length: 9 }, (_, i) => curva(cx, cy, 40 + i * 46, semente + k * 2.3 + i * 0.35)),
+      Array.from({ length: 9 }, (_, i) => ({ d: curva(cx, cy, 40 + i * 46, semente + k * 2.3 + i * 0.35), cx, cy, i, k })),
     )
   }, [semente])
 
   return (
     <svg viewBox="0 0 1100 900" preserveAspectRatio="xMidYMid slice" className={className} aria-hidden>
-      {caminhos.map((d, i) => (
-        <path key={i} d={d} fill="none" stroke="currentColor" strokeWidth={1} vectorEffect="non-scaling-stroke" />
+      {caminhos.map(({ d, cx, cy, i, k }, n) => (
+        <path
+          key={n}
+          d={d}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1}
+          vectorEffect="non-scaling-stroke"
+          className={animada ? 'anima-continua' : undefined}
+          style={
+            animada
+              ? {
+                  transformOrigin: `${cx}px ${cy}px`,
+                  animation: `curva-nivel ${7 + k}s ease-in-out ${-(i * 0.45 + k * 1.3)}s infinite`,
+                }
+              : undefined
+          }
+        />
       ))}
     </svg>
   )

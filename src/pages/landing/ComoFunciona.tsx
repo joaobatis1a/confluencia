@@ -203,61 +203,109 @@ function CenaApoie() {
   )
 }
 
-// 03 — a cédula: a escolha é marcada e o carimbo desce.
+// 03 — a cédula de verdade do app: a pessoa toca em "A favor", confirma, o
+// placar se mexe com o voto dela e chega o comprovante. Ninguém vê a escolha.
+const COMPROVANTE = '8F3A 21C7 B09D'
 function CenaVote() {
   const { ref, ativo } = useCena()
+  // 0 decidindo · 1 escolheu · 2 confirmando · 3 registrado
+  const [fase, setFase] = useState(0)
+
+  useEffect(() => {
+    if (!ativo) return
+    const ids = [700, 1500, 2300].map((t, i) => window.setTimeout(() => setFase(i + 1), t))
+    return () => {
+      ids.forEach(window.clearTimeout)
+      setFase(0)
+    }
+  }, [ativo])
+
+  const registrado = fase >= 3
+  const favor = registrado ? 62 : 61
+  const total = registrado ? 1248 : 1247
+
   return (
     <div ref={ref}>
       <Palco rotacao="rotate-[-1.5deg]">
-        <div className="relative overflow-hidden rounded-2xl border-2 border-dashed border-grafite-300 bg-[#fffaf0] p-5">
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-grafite-500">Consulta pública · voto secreto</p>
+        <div className="-m-5 mb-0 overflow-hidden rounded-t-[32px] bg-amarelo-500 px-5 pb-4 pt-5">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-amarelo-900">Cédula · consulta pública</p>
           <p className="mt-1 font-heading text-xl font-extrabold leading-tight">Ciclofaixa na Av. Norte</p>
-          <div className="mt-4 space-y-2">
-            {['Sim, quero a ciclofaixa', 'Não, prefiro outra solução'].map((op, k) => (
-              <div
-                key={op}
-                className={`flex items-center gap-3 rounded-xl border-2 px-3 py-2.5 text-sm font-semibold transition-colors duration-300 ${
-                  k === 0 && ativo ? 'border-grafite-900 bg-amarelo-100' : 'border-grafite-200'
+          <p className="mt-0.5 text-xs font-semibold text-amarelo-900">Faltam 6 dias</p>
+        </div>
+
+        <div className="mt-5 flex items-end justify-between">
+          <span>
+            <span className="block font-heading text-3xl font-extrabold leading-none text-status-verde-700 tabular-nums">{favor}%</span>
+            <span className="text-[11px] text-grafite-500">a favor</span>
+          </span>
+          <span className="text-right">
+            <span className="block font-heading text-3xl font-extrabold leading-none text-status-vermelho-700 tabular-nums">{100 - favor}%</span>
+            <span className="text-[11px] text-grafite-500">contra</span>
+          </span>
+        </div>
+        <div className="mt-2 flex h-2.5 overflow-hidden rounded-full bg-grafite-200">
+          <motion.div className="h-full bg-status-verde-500" animate={{ width: `${favor}%` }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }} />
+          <motion.div className="ml-auto h-full bg-status-vermelho-500" animate={{ width: `${100 - favor}%` }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }} />
+        </div>
+        <p className="mt-1.5 text-[11px] text-grafite-500 tabular-nums">{total.toLocaleString('pt-BR')} votos no total</p>
+
+        <AnimatePresence mode="wait" initial={false}>
+          {!registrado ? (
+            <motion.div key="votar" exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.2 }} className="mt-5">
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { rotulo: 'A favor', marcado: fase >= 1, cor: 'border-status-verde-500 bg-status-verde-50 text-status-verde-700' },
+                  { rotulo: 'Contra', marcado: false, cor: '' },
+                ].map((o) => (
+                  <motion.span
+                    key={o.rotulo}
+                    animate={o.marcado && fase === 1 ? { scale: [1, 0.95, 1] } : { scale: 1 }}
+                    transition={{ duration: 0.25 }}
+                    className={`flex items-center justify-center gap-1.5 rounded-2xl border-2 py-3 text-sm font-bold transition-colors duration-200 ${
+                      o.marcado ? o.cor : 'border-grafite-200 text-grafite-700'
+                    }`}
+                  >
+                    {o.marcado && <span aria-hidden>✓</span>}
+                    {o.rotulo}
+                  </motion.span>
+                ))}
+              </div>
+              <motion.span
+                animate={fase === 2 ? { scale: [1, 0.96, 1] } : { scale: 1 }}
+                transition={{ duration: 0.25 }}
+                className={`mt-2 flex items-center justify-center rounded-full py-3 text-sm font-bold transition-colors duration-200 ${
+                  fase >= 1 ? 'bg-grafite-900 text-white' : 'bg-grafite-100 text-grafite-500'
                 }`}
               >
-                <span className="relative flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md border-2 border-grafite-900">
-                  {k === 0 && (
-                    <svg viewBox="0 0 24 24" className="absolute h-6 w-6" aria-hidden>
-                      <motion.path
-                        d="M4 13l5 5L20 6"
-                        fill="none"
-                        stroke="#1b1813"
-                        strokeWidth={3.5}
-                        strokeLinecap="round"
-                        initial={false}
-                        animate={{ pathLength: ativo ? 1 : 0 }}
-                        transition={{ delay: ativo ? 0.4 : 0, duration: 0.4 }}
-                      />
-                    </svg>
-                  )}
-                </span>
-                {op}
-              </div>
-            ))}
-          </div>
-          <p className="mt-4 font-mono text-[11px] text-grafite-500">comprovante · 8F3A-21C7</p>
-
-          <AnimatePresence>
-            {ativo && (
-              <motion.span
-                key="carimbo"
-                initial={{ scale: 2.6, opacity: 0, rotate: -24 }}
-                animate={{ scale: 1, opacity: 1, rotate: -12 }}
-                transition={{ delay: 1.1, type: 'spring', stiffness: 520, damping: 18 }}
-                className="absolute bottom-5 right-4 rounded-xl border-[4px] border-status-verde-700 px-3 py-1.5 text-center font-heading text-lg font-extrabold uppercase leading-tight text-status-verde-700 mix-blend-multiply"
-              >
-                Voto
-                <br />
-                registrado
+                {fase === 2 ? 'Registrando…' : 'Confirmar voto'}
               </motion.span>
-            )}
-          </AnimatePresence>
-        </div>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="comprovante"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35 }}
+              className="mt-5 rounded-2xl bg-status-verde-50 p-4"
+            >
+              <p className="flex items-center gap-2 text-sm font-bold text-status-verde-700">
+                <span className="grid h-5 w-5 place-items-center rounded-full bg-status-verde-500 text-[11px] text-white" aria-hidden>
+                  ✓
+                </span>
+                Voto registrado
+              </p>
+              <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-grafite-500">Seu comprovante</p>
+              <p className="font-mono text-base font-bold tracking-wider text-grafite-900">{COMPROVANTE}</p>
+              <p className="mt-1 flex items-center gap-1.5 text-[11px] text-grafite-500">
+                <svg viewBox="0 0 24 24" width={11} height={11} fill="none" stroke="currentColor" strokeWidth={2.4} aria-hidden>
+                  <rect x="5" y="11" width="14" height="9" rx="2" />
+                  <path d="M8 11V8a4 4 0 0 1 8 0v3" strokeLinecap="round" />
+                </svg>
+                Sua escolha não aparece para ninguém.
+              </p>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </Palco>
     </div>
   )
