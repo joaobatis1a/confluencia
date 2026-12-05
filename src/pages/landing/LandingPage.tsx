@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion'
+import { motion, useMotionValueEvent, useScroll } from 'framer-motion'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { SplitText } from 'gsap/SplitText'
@@ -11,31 +11,18 @@ import { useProjetosPublicos } from '../../features/projetos/vitrine'
 import { FOTOS_PROJETO } from '../../features/projetos/fotos'
 import { CONTEUDO_PROJETO } from '../../features/projetos/conteudo'
 import type { Categoria } from '../../types/database'
-import Preloader from './Preloader'
 import HeroPortal, { type RelatoVitrine } from './HeroPortal'
 import Manifesto from './Manifesto'
 import ComoFunciona from './ComoFunciona'
 import AntesDepois from './AntesDepois'
 import Magnetico from './Magnetico'
-import Crachas from './Crachas'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText)
-
-const CHAVE_ABERTURA = 'confluencia:abertura-vista'
-
-function jaViuAbertura() {
-  try {
-    return sessionStorage.getItem(CHAVE_ABERTURA) === '1'
-  } catch {
-    return true
-  }
-}
 
 // Landing do Confluência: apresenta o sistema e leva para dentro dele (/feed).
 // Referência de linguagem: landonorris.com — abertura com contador, letra
 // enorme, serifa itálica, rolagem que conta uma história.
 export default function LandingPage() {
-  const [abertura, setAbertura] = useState(() => !jaViuAbertura())
   const [relatos, setRelatos] = useState<RelatoVitrine[]>([])
   const [carregou, setCarregou] = useState(false)
 
@@ -73,15 +60,6 @@ export default function LandingPage() {
     return () => window.removeEventListener('load', recalcular)
   }, [])
 
-  function fimAbertura() {
-    try {
-      sessionStorage.setItem(CHAVE_ABERTURA, '1')
-    } catch {
-      // sem sessionStorage: a abertura só não é lembrada
-    }
-    setAbertura(false)
-  }
-
   const totais = {
     relatos: relatos.length,
     apoios: relatos.reduce((s, r) => s + r.interacoes, 0),
@@ -91,10 +69,9 @@ export default function LandingPage() {
 
   return (
     <div className="overflow-x-clip bg-grafite-50">
-      <AnimatePresence>{abertura && <Preloader onFim={fimAbertura} />}</AnimatePresence>
       <NavLanding />
 
-      <HeroPortal pontos={relatos} carregou={carregou} totais={totais} pronto={!abertura} />
+      <HeroPortal pontos={relatos} carregou={carregou} pronto />
 
       <Manifesto />
 
@@ -105,8 +82,6 @@ export default function LandingPage() {
       <Numeros totais={totais} carregou={carregou} />
 
       <Colagem />
-
-      <Crachas />
 
       <Final />
     </div>
@@ -172,7 +147,6 @@ const SECOES = [
   { id: 'como-funciona', rotulo: 'Como funciona' },
   { id: 'cidade', rotulo: 'A cidade' },
   { id: 'numeros', rotulo: 'Em números' },
-  { id: 'experimente', rotulo: 'Experimente' },
 ]
 
 // Números ao vivo, enormes, cada um com sua frase em serifa.

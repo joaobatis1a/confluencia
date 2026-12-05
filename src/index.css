@@ -119,3 +119,19 @@ h1, h2, h3 {
 .rolagem-fina::-webkit-scrollbar-track {
   background: transparent;
 }
+
+/* Curvas de nível da tela de entrar: cada anel cresce e volta, em onda. */
+@keyframes curva-nivel {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.06) rotate(1.5deg); }
+}
+/* Pulso dos relatos recentes no mapa do Feed. */
+@keyframes ping-mapa {
+  0% { transform: scale(0.35); opacity: 0.55; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+/* Barra de abas do celular (BarraInferior): as telas descontam a altura dela. */
+:root { --barra-inferior: 0px; }
+html.com-barra-inferior { --barra-inferior: calc(64px + env(safe-area-inset-bottom)); }
+html.com-barra-inferior body { padding-bottom: var(--barra-inferior); }
