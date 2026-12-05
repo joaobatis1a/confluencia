@@ -20,12 +20,12 @@ export default function CentralShell({
 }) {
   const { profile } = useAuth()
   return (
-    <div className="relative min-h-[calc(100vh-57px)] overflow-hidden">
+    <div className="relative overflow-hidden">
       <div aria-hidden className="pointer-events-none absolute inset-0">
         <div className="absolute -right-24 -top-32 h-[420px] w-[420px] rounded-full bg-amarelo-300/35 blur-[110px]" />
         <div className="absolute -left-32 top-40 h-[360px] w-[360px] rounded-full bg-status-azul-50 blur-[100px]" />
       </div>
-      <div className="relative mx-auto max-w-7xl px-5 pb-20 pt-9 sm:px-8">
+      <div className="relative mx-auto max-w-7xl px-5 pb-10 pt-9 sm:px-8">
         <header className="flex flex-wrap items-end justify-between gap-6">
           <div className="min-w-0">
             <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-wrap items-center gap-2">
@@ -122,20 +122,27 @@ export function KpiCard({
       whileHover={onClick ? { y: -4 } : undefined}
       whileTap={onClick ? { scale: 0.98 } : undefined}
       aria-pressed={onClick ? ativo : undefined}
-      className={`relative overflow-hidden rounded-[24px] bg-white p-5 text-left ring-1 transition-shadow ${
+      className={`relative w-[46%] min-w-[150px] shrink-0 snap-start overflow-hidden rounded-[24px] bg-white p-4 text-left ring-1 transition-shadow sm:w-auto sm:min-w-0 sm:p-5 ${
         ativo ? 'shadow-[0_18px_36px_-18px_rgba(27,24,19,0.45)] ring-2 ring-grafite-900' : 'shadow-[0_2px_8px_-4px_rgba(27,24,19,0.12)] ring-grafite-200 hover:shadow-[0_18px_36px_-20px_rgba(27,24,19,0.4)]'
       }`}
     >
       <span aria-hidden className={`absolute -right-5 -top-5 h-20 w-20 rounded-full opacity-70 ${t.fundo}`} />
-      <span className={`relative grid h-10 w-10 place-items-center rounded-2xl ${t.fundo} ${t.texto}`}>
+      <span className={`relative grid h-9 w-9 place-items-center rounded-2xl sm:h-10 sm:w-10 ${t.fundo} ${t.texto}`}>
         <Icone nome={icone} />
       </span>
-      <span className="relative mt-4 block font-heading text-5xl font-extrabold leading-none tracking-[-0.03em] text-grafite-900">{valor}</span>
+      <span className="relative mt-3 block font-heading text-4xl font-extrabold leading-none sm:mt-4 sm:text-5xl tracking-[-0.03em] text-grafite-900">{valor}</span>
       <span className="relative mt-2 block text-xs font-bold uppercase tracking-[0.12em] text-grafite-900">{rotulo}</span>
       <span className="relative block text-sm text-grafite-500">{frase}</span>
     </Tag>
   )
 }
+
+/** Fileira dos KpiCards: no celular rola de lado (sem empurrar a lista para baixo); do tablet em diante vira grade. */
+export const FAIXA_KPI =
+  '-mx-5 mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 pt-1 [scrollbar-width:none] sm:mx-0 sm:mt-8 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4'
+
+/** Linha de filtros: no celular rola de lado em vez de quebrar em várias linhas. */
+export const LINHA_ROLAVEL = '-mx-4 flex flex-nowrap gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0'
 
 /** Título de seção com número e uma linha de apoio. */
 export function Secao({ titulo, nota, acao, children, className = '' }: { titulo: string; nota?: string; acao?: ReactNode; children: ReactNode; className?: string }) {

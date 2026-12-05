@@ -10,6 +10,7 @@ import { FormError, Label, TextArea, TextField } from '../../../components/ui'
 import StatusBadge from '../../../components/StatusBadge'
 import IconeCategoria from '../../feed/components/IconeCategoria'
 import { CATEGORIA_RGB } from '../../feed/cores'
+import CentralShell from '../../gestor/CentralShell'
 import {
   CATEGORIAS,
   STATUS_LABELS,
@@ -117,7 +118,7 @@ export default function CriarProjetoPage() {
         consulta_fim: consultaFimIso,
         created_at: new Date().toISOString(),
       })
-      navigate('/painel')
+      navigate('/projetos')
       return
     }
 
@@ -157,7 +158,7 @@ export default function CriarProjetoPage() {
     }
     setLoading(false)
 
-    navigate('/painel', {
+    navigate('/projetos', {
       state: avisoRelato
         ? null
         : { aviso: 'Projeto publicado. Não foi possível marcar o relato de origem como "Virou projeto"; responda no relato pelo Feed.' },
@@ -169,21 +170,34 @@ export default function CriarProjetoPage() {
   const marcosPreenchidos = marcos.filter((m) => m.nome.trim())
   const relatoEscolhido = relatos?.find((r) => r.id === origemPostId)
 
-  return (
-    <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
-      <Link to="/painel" className="text-sm font-semibold text-grafite-500 hover:text-grafite-900">
-        ← Painel do órgão
-      </Link>
-      <p className="mt-6 text-xs font-bold uppercase tracking-[0.14em] text-status-azul-700">Novo projeto</p>
-      <h1 className="mt-2 font-heading text-4xl font-extrabold leading-none text-grafite-900 sm:text-5xl">
-        O que a cidade vai ganhar?
-      </h1>
-      <p className="mt-3 max-w-xl text-[15px] text-grafite-700">
-        O projeto aparece para a população assim que for publicado. Ao lado, você vê como ele vai ficar.
-      </p>
+  // Lista do que falta para publicar: o gestor vê o progresso em vez de adivinhar.
+  const passos = [
+    { rotulo: 'Nome do projeto', ok: nome.trim().length > 0 },
+    { rotulo: 'Descrição', ok: descricao.trim().length > 0 },
+    ...(status === 'em_consulta' ? [{ rotulo: 'Data final da consulta', ok: Boolean(consultaFim) }] : []),
+    { rotulo: 'Ao menos um marco na linha do tempo', ok: marcosPreenchidos.length > 0, opcional: true },
+  ]
+  const obrigatorios = passos.filter((p) => !p.opcional)
+  const prontos = obrigatorios.filter((p) => p.ok).length
+  const progresso = prontos / obrigatorios.length
 
-      <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <form onSubmit={handleSubmit} className="min-w-0 space-y-10">
+  function sugerirMarcos() {
+    setMarcos(['Projeto técnico', 'Licitação', 'Início da obra', 'Entrega'].map((nomeMarco) => ({ ...novoMarco(), nome: nomeMarco })))
+  }
+
+  return (
+    <CentralShell
+      kicker="Novo projeto"
+      titulo="O que a cidade vai ganhar?"
+      sub="O projeto aparece para a população assim que for publicado. Ao lado, você vê como ele vai ficar."
+      acoes={
+        <Link to="/projetos" className="rounded-full px-5 py-3 text-sm font-bold text-grafite-700 ring-1 ring-grafite-300 transition-colors hover:bg-white">
+          ← Voltar aos projetos
+        </Link>
+      }
+    >
+      <div className="mt-10 grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_400px] xl:grid-cols-[minmax(0,1fr)_440px]">
+        <form id="form-projeto" onSubmit={handleSubmit} className="min-w-0 space-y-6">
           <Secao numero={1} titulo="O projeto">
             <div className="space-y-5">
               <div>
@@ -193,7 +207,7 @@ export default function CriarProjetoPage() {
               <div>
                 <Label>Descrição</Label>
                 <TextArea
-                  rows={4}
+                  rows={6}
                   value={descricao}
                   onChange={(e) => setDescricao(e.target.value)}
                   placeholder="O que será feito, onde e qual o benefício esperado."
@@ -324,10 +338,17 @@ export default function CriarProjetoPage() {
             >
               + Adicionar marco
             </button>
+            <button
+              type="button"
+              onClick={sugerirMarcos}
+              className="ml-2 mt-3 rounded-full px-4 py-2 text-sm font-bold text-grafite-700 ring-1 ring-grafite-300 hover:bg-grafite-100"
+            >
+              Usar marcos sugeridos
+            </button>
           </Secao>
 
-          {error && <FormError>{error}</FormError>}
-          <div className="flex flex-wrap items-center gap-4 border-t border-grafite-200 pt-6">
+          {error && <div className="lg:hidden"><FormError>{error}</FormError></div>}
+          <div className="flex flex-wrap items-center gap-4 pt-2 lg:hidden">
             <button
               type="submit"
               disabled={loading}
@@ -335,14 +356,15 @@ export default function CriarProjetoPage() {
             >
               {loading ? 'Publicando…' : 'Publicar projeto'}
             </button>
-            <Link to="/painel" className="text-sm font-semibold text-grafite-500 hover:text-grafite-900">
+            <Link to="/projetos" className="text-sm font-semibold text-grafite-500 hover:text-grafite-900">
               Cancelar
             </Link>
           </div>
         </form>
 
         {/* Prévia: o card como a população vai ver */}
-        <aside className="lg:sticky lg:top-24 lg:self-start" aria-label="Prévia do projeto">
+        <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start" aria-label="Prévia do projeto">
+          <div>
           <p className="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-grafite-500">Prévia para a população</p>
           <div className="overflow-hidden rounded-[28px] border border-grafite-200 bg-white shadow-[0_28px_50px_-30px_rgba(27,24,19,0.45)]">
             <motion.div
@@ -390,19 +412,56 @@ export default function CriarProjetoPage() {
               )}
             </div>
           </div>
+          </div>
+
+          <div className="rounded-[28px] bg-white p-5 ring-1 ring-grafite-200">
+            <div className="flex items-center justify-between">
+              <p className="font-heading text-lg font-extrabold text-grafite-900">Antes de publicar</p>
+              <span className="text-sm font-bold tabular-nums text-grafite-500">
+                {prontos}/{obrigatorios.length}
+              </span>
+            </div>
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-grafite-100">
+              <motion.div className="h-full origin-left rounded-full bg-amarelo-500" animate={{ scaleX: progresso }} transition={{ type: 'spring', stiffness: 200, damping: 26 }} />
+            </div>
+            <ul className="mt-4 space-y-2 text-sm">
+              {passos.map((p) => (
+                <li key={p.rotulo} className="flex items-center gap-2.5">
+                  <span className={`grid h-5 w-5 place-items-center rounded-full text-[11px] font-bold ${p.ok ? 'bg-status-verde-500 text-white' : 'bg-grafite-100 text-grafite-500'}`} aria-hidden>
+                    {p.ok ? '✓' : ''}
+                  </span>
+                  <span className={p.ok ? 'text-grafite-900' : 'text-grafite-500'}>
+                    {p.rotulo}
+                    {p.opcional && <span className="text-grafite-500"> · recomendado</span>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-5 hidden lg:block">
+              {error && <FormError>{error}</FormError>}
+              <button
+                type="submit"
+                form="form-projeto"
+                disabled={loading}
+                className="mt-3 w-full rounded-full bg-grafite-900 px-7 py-3.5 text-sm font-bold text-white transition-transform hover:-translate-y-0.5 disabled:opacity-60"
+              >
+                {loading ? 'Publicando…' : 'Publicar projeto'}
+              </button>
+            </div>
+          </div>
         </aside>
       </div>
-    </div>
+    </CentralShell>
   )
 }
 
 function Secao({ numero, titulo, opcional, children }: { numero: number; titulo: string; opcional?: boolean; children: ReactNode }) {
   return (
-    <section>
-      <h2 className="mb-4 flex items-baseline gap-3 font-heading text-xl font-extrabold text-grafite-900">
-        <span className="font-serif text-2xl font-normal italic text-amarelo-700">{numero}.</span>
+    <section className="rounded-[28px] bg-white p-6 shadow-[0_2px_8px_-4px_rgba(27,24,19,0.12)] ring-1 ring-grafite-200 sm:p-8">
+      <h2 className="mb-6 flex items-center gap-3 font-heading text-xl font-extrabold text-grafite-900">
+        <span className="grid h-9 w-9 place-items-center rounded-full bg-amarelo-500 font-heading text-base font-extrabold text-grafite-900">{numero}</span>
         {titulo}
-        {opcional && <span className="text-xs font-semibold text-grafite-500">opcional</span>}
+        {opcional && <span className="rounded-full bg-grafite-100 px-2.5 py-0.5 text-xs font-semibold text-grafite-500">opcional</span>}
       </h2>
       {children}
     </section>

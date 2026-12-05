@@ -364,7 +364,8 @@ function AtalhoVotar() {
       transition={{ type: 'spring', stiffness: 380, damping: 32 }}
       aria-hidden={!visivel}
       tabIndex={visivel ? 0 : -1}
-      className={`fixed bottom-5 left-4 z-40 flex ${user ? 'right-[5.75rem]' : 'right-4'} items-center justify-between gap-3 rounded-full bg-grafite-900 py-2 pl-5 pr-2 text-sm font-bold text-white shadow-[0_18px_40px_-14px_rgba(27,24,19,0.7)] lg:hidden`}
+      style={{ bottom: 'calc(var(--barra-inferior) + 1.25rem)' }}
+      className={`fixed left-4 right-4 z-40 flex ${user ? 'sm:right-[5.75rem]' : ''} items-center justify-between gap-3 rounded-full bg-grafite-900 py-2 pl-5 pr-2 text-sm font-bold text-white shadow-[0_18px_40px_-14px_rgba(27,24,19,0.7)] lg:hidden`}
     >
       <span className="truncate">Consulta pública aberta</span>
       <span className="flex-shrink-0 rounded-full bg-amarelo-500 px-4 py-2 text-grafite-900">Votar ↓</span>

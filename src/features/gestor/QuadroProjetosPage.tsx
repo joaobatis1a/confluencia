@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { CATEGORIAS, STATUS_LABELS, type Projeto, type ProjetoStatus, type VotosResultado } from '../../types/database'
 import { CATEGORIA_RGB } from '../feed/cores'
@@ -12,7 +12,8 @@ import AtualizacaoForm from '../projetos/components/AtualizacaoForm'
 import HistoricoAtualizacoes from '../projetos/components/HistoricoAtualizacoes'
 import { marcosAtrasados, useProjetosGestor } from './dados'
 import { CountUp } from './graficos'
-import CentralShell, { KpiCard } from './CentralShell'
+import CentralShell, { FAIXA_KPI, KpiCard } from './CentralShell'
+import Inclinavel from '../../components/Inclinavel'
 
 // Quadro do órgão: os projetos do próprio órgão, com o que importa à vista
 // (etapa, votos, próximo marco, atrasos). Clicar num cartão abre o detalhe
@@ -26,7 +27,8 @@ export default function QuadroProjetosPage() {
   const { projetos, resultados, erro, trocar } = useProjetosGestor()
   const [filtro, setFiltro] = useState<Filtro>('todos')
   const [aberto, setAberto] = useState<string | null>(null)
-  const [aviso, setAviso] = useState<string | null>(null)
+  const location = useLocation()
+  const [aviso, setAviso] = useState<string | null>(() => (location.state as { aviso?: string } | null)?.aviso ?? null)
   const [agora] = useState(() => Date.now())
   const lista = useMemo(() => projetos ?? [], [projetos])
 
@@ -48,7 +50,7 @@ export default function QuadroProjetosPage() {
 
   return (
     <CentralShell
-      kicker="Quadro de projetos"
+      kicker="Projetos do órgão"
       titulo="Do papel à entrega"
       sub="Os projetos do seu órgão, com o que está andando, o que está atrasado e o que a população já votou."
       acoes={
@@ -57,7 +59,7 @@ export default function QuadroProjetosPage() {
         </Link>
       }
     >
-      <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className={FAIXA_KPI}>
         <KpiCard indice={0} tom="azul" icone="pasta" valor={<CountUp valor={lista.length} />} rotulo="projetos" frase="do seu órgão" ativo={filtro === 'todos'} onClick={() => setFiltro('todos')} />
         <KpiCard indice={1} tom="amarelo" icone="voto" valor={<CountUp valor={votos} />} rotulo={votos === 1 ? 'voto' : 'votos'} frase="nas consultas" ativo={filtro === 'em_consulta'} onClick={() => setFiltro('em_consulta')} />
         <KpiCard indice={2} tom="vermelho" icone="alerta" valor={<CountUp valor={lista.filter(atencao).length} />} rotulo="pedem atenção" frase="atraso ou prazo curto" ativo={filtro === 'atencao'} onClick={() => setFiltro('atencao')} />
@@ -65,11 +67,11 @@ export default function QuadroProjetosPage() {
       </div>
 
       {/* Filtro por etapa */}
-      <div role="radiogroup" aria-label="Filtrar projetos" className="mt-6 flex flex-wrap gap-1.5 rounded-[28px] bg-white p-3 shadow-[0_2px_8px_-4px_rgba(27,24,19,0.12)] ring-1 ring-grafite-200">
+      <div role="radiogroup" aria-label="Filtrar projetos" className="mt-6 flex flex-nowrap gap-1.5 overflow-x-auto rounded-[28px] bg-white p-2.5 [scrollbar-width:none] sm:flex-wrap sm:p-3 shadow-[0_2px_8px_-4px_rgba(27,24,19,0.12)] ring-1 ring-grafite-200">
         {opcoes.map((o) => {
           const ativo = filtro === o.valor
           return (
-            <button key={o.valor} type="button" role="radio" aria-checked={ativo} disabled={o.qtd === 0 && !ativo} onClick={() => setFiltro(o.valor)} className={`relative rounded-full px-4 py-2 text-sm font-semibold transition-colors disabled:opacity-40 ${ativo ? 'text-grafite-900' : 'text-grafite-500 hover:text-grafite-900'}`}>
+            <button key={o.valor} type="button" role="radio" aria-checked={ativo} disabled={o.qtd === 0 && !ativo} onClick={() => setFiltro(o.valor)} className={`relative shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors disabled:opacity-40 ${ativo ? 'text-grafite-900' : 'text-grafite-500 hover:text-grafite-900'}`}>
               {ativo && <motion.span layoutId="filtro-quadro" className="absolute inset-0 rounded-full bg-amarelo-500" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
               <span className="relative">
                 {o.rotulo} <span className={ativo ? '' : 'text-grafite-500'}>{o.qtd}</span>
@@ -96,7 +98,7 @@ export default function QuadroProjetosPage() {
       ) : visiveis.length === 0 ? (
         <div className="mt-6 rounded-[28px] border-2 border-dashed border-grafite-200 bg-white/60 px-6 py-16 text-center">
           <p className="font-heading text-2xl font-bold text-grafite-900">{lista.length === 0 ? 'Nenhum projeto ainda' : 'Nenhum projeto neste filtro'}</p>
-          <p className="mt-1 text-sm text-grafite-500">{lista.length === 0 ? 'Comece por um relato da Central, ou crie um projeto do zero.' : 'Escolha outra etapa acima.'}</p>
+          <p className="mt-1 text-sm text-grafite-500">{lista.length === 0 ? 'Comece por um relato da lista de Relatos, ou crie um projeto do zero.' : 'Escolha outra etapa acima.'}</p>
           <Link to="/projetos/novo" className="mt-5 inline-flex rounded-full bg-amarelo-500 px-6 py-3 text-sm font-bold text-grafite-900">
             Publicar um projeto
           </Link>
@@ -173,10 +175,11 @@ function Cartao({ projeto: p, resultado, agora, indice, atencao, onAbrir }: { pr
   const categoria = CATEGORIAS.find((c) => c.value === p.categoria)?.label
   return (
     <motion.li layout initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }} transition={{ type: 'spring', stiffness: 300, damping: 28, delay: Math.min(indice, 8) * 0.05 }}>
+      <Inclinavel className="rounded-[28px]">
       <button
         type="button"
         onClick={onAbrir}
-        className="group flex h-full w-full flex-col overflow-hidden rounded-[28px] bg-white text-left shadow-[0_2px_8px_-4px_rgba(27,24,19,0.12)] ring-1 ring-grafite-200 transition-all hover:-translate-y-1 hover:shadow-[0_26px_44px_-26px_rgba(27,24,19,0.5)] focus-visible:ring-2 focus-visible:ring-amarelo-500"
+        className="group flex h-full w-full flex-col overflow-hidden rounded-[28px] bg-white text-left shadow-[0_2px_8px_-4px_rgba(27,24,19,0.12)] ring-1 ring-grafite-200 transition-shadow hover:shadow-[0_26px_44px_-26px_rgba(27,24,19,0.5)] focus-visible:ring-2 focus-visible:ring-amarelo-500"
       >
         <span className="relative block">
           <Capa projeto={p} />
@@ -226,6 +229,7 @@ function Cartao({ projeto: p, resultado, agora, indice, atencao, onAbrir }: { pr
           </span>
         </span>
       </button>
+      </Inclinavel>
     </motion.li>
   )
 }

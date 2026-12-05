@@ -7,11 +7,11 @@ test.describe('Gestor (conta demo do órgão)', () => {
     await entrar(page, 'gestor')
   })
 
-  test('a barra vira Central, Quadro e Painel do órgão', async ({ page }) => {
+  test('a barra vira Relatos e Projetos, sem painel separado', async ({ page }) => {
     const nav = page.getByRole('navigation', { name: 'Principal' })
-    await expect(nav.getByRole('link', { name: 'Central' })).toBeVisible()
-    await expect(nav.getByRole('link', { name: 'Quadro' })).toBeVisible()
-    await expect(nav.getByRole('link', { name: /Painel do órgão/ })).toBeVisible()
+    await expect(nav.getByRole('link', { name: 'Relatos' })).toBeVisible()
+    await expect(nav.getByRole('link', { name: 'Projetos' })).toBeVisible()
+    await expect(nav.getByRole('link', { name: /Painel/ })).toHaveCount(0)
   })
 
   test('não existe o botão de relatar para o órgão', async ({ page }) => {
@@ -55,10 +55,17 @@ test.describe('Gestor (conta demo do órgão)', () => {
     await expect(sel).not.toHaveText(primeiro)
   })
 
-  test('Central: a lista tem altura própria e rola por dentro', async ({ page }) => {
+  test('Central: a lista tem altura limitada, rola por dentro e não deixa tela vazia', async ({ page }) => {
     await page.locator('li[id^="ticket-"]').first().waitFor()
-    const rola = await page.locator('.rolagem-fina').first().evaluate((el) => getComputedStyle(el).overflowY === 'auto' && el.scrollHeight > el.clientHeight)
-    expect(rola).toBe(true)
+    const lista = await page.locator('.rolagem-fina').first().evaluate((el) => ({
+      overflowY: getComputedStyle(el).overflowY,
+      altura: el.clientHeight,
+      conteudo: el.scrollHeight,
+      janela: window.innerHeight,
+    }))
+    expect(lista.overflowY).toBe('auto')
+    expect(lista.altura).toBeLessThanOrEqual(lista.janela) // nunca passa de uma tela
+    expect(lista.altura).toBeLessThanOrEqual(lista.conteudo + 2) // encolhe quando há poucos relatos
   })
 
   test('Central: responder exige texto (o botão fica desligado)', async ({ page }) => {
@@ -113,11 +120,10 @@ test.describe('Gestor (conta demo do órgão)', () => {
     await expect(page.getByRole('button', { name: /^(A favor|Contra|Votar)/i })).toHaveCount(0)
   })
 
-  test('Painel: números, "Precisa de você hoje" e projetos em andamento', async ({ page }) => {
+  test('/painel antigo leva para os Relatos', async ({ page }) => {
     await page.goto('/painel')
-    await expect(page.getByRole('heading', { name: /Bom dia|Boa tarde|Boa noite/ })).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'Precisa de você hoje' })).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'Projetos em andamento' })).toBeVisible()
+    await expect(page).toHaveURL(/\/feed/)
+    await expect(page.getByRole('heading', { name: /O que a cidade está pedindo/ })).toBeVisible()
   })
 
   test('Novo projeto: o formulário mostra a prévia ao vivo', async ({ page }) => {
@@ -131,7 +137,7 @@ test.describe('Gestor (conta demo do órgão)', () => {
     await expect(page.locator('.maplibregl-canvas')).toBeVisible({ timeout: 20_000 })
   })
 
-  for (const rota of ['/painel', '/feed', '/projetos']) {
+  for (const rota of ['/projetos/novo', '/feed', '/projetos']) {
     test(`sem rolagem horizontal no celular: ${rota}`, async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 })
       await page.goto(rota)

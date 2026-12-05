@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useAuth } from '../context/AuthContext'
 import { useEhGestor } from '../context/useEhGestor'
+import { useCelular } from './useCelular'
 
 // Onde relatar faz sentido: no mapa, nos projetos e no perfil. Fica fora do
 // próprio formulário, do detalhe de um relato, das telas de conta e do painel.
@@ -17,7 +18,9 @@ export default function BotaoRelatar() {
   const ehGestor = useEhGestor()
   const { pathname } = useLocation()
   const [aberto, setAberto] = useState(false)
-  const visivel = Boolean(user) && !ehGestor && pathname !== '/projetos/novo' && ROTAS.some((r) => r.test(pathname))
+  // No celular, relatar fica no botão do meio da barra de baixo.
+  const celular = useCelular()
+  const visivel = !celular && Boolean(user) && !ehGestor && pathname !== '/projetos/novo' && ROTAS.some((r) => r.test(pathname))
 
   return (
     <AnimatePresence>

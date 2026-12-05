@@ -37,7 +37,7 @@ const PERMISSOES: { acao: string; cidadao: boolean; gestor: boolean }[] = [
   { acao: 'Apoiar e comentar relatos de vizinhos', cidadao: true, gestor: true },
   { acao: 'Votar em consultas públicas (voto secreto)', cidadao: true, gestor: true },
   { acao: 'Responder relatos oficialmente', cidadao: false, gestor: true },
-  { acao: 'Publicar projetos e ver o painel do órgão', cidadao: false, gestor: true },
+  { acao: 'Publicar projetos e acompanhar a fila de relatos do órgão', cidadao: false, gestor: true },
 ]
 
 function saudacao() {
@@ -176,13 +176,13 @@ export default function PerfilPublicoPage() {
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent" />
         {meu && (
-          <p className="absolute left-0 right-0 top-6 mx-auto max-w-5xl px-5 font-serif text-2xl italic text-white/90 sm:px-8 sm:text-3xl">
+          <p className="absolute left-0 right-0 top-6 mx-auto max-w-7xl px-5 font-serif text-2xl italic text-white/90 sm:px-8 sm:text-3xl">
             {ola}.
           </p>
         )}
       </section>
 
-      <div className="mx-auto max-w-5xl px-5 sm:px-8">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="relative z-10 -mt-16 flex flex-wrap items-end justify-between gap-4">
           <motion.div
             initial={{ scale: 0.6, opacity: 0 }}
@@ -261,7 +261,7 @@ export default function PerfilPublicoPage() {
       {/* Abas --------------------------------------------------------------- */}
       <AbasEditoriais abas={abas} ativa={aba} onTrocar={trocarAba} />
 
-      <div className="mx-auto max-w-5xl px-5 sm:px-8">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <AnimatePresence mode="wait">
           <motion.section
             key={aba}
@@ -316,7 +316,7 @@ function AbasEditoriais({
       <div
         role="tablist"
         aria-label="Seções do perfil"
-        className="mx-auto flex max-w-5xl gap-7 overflow-x-auto px-5 [scrollbar-width:none] sm:gap-10 sm:px-8"
+        className="mx-auto flex max-w-7xl gap-7 overflow-x-auto px-5 [scrollbar-width:none] sm:gap-10 sm:px-8"
       >
         {abas.map((a) => {
           const sel = a.id === ativa
@@ -409,7 +409,7 @@ function ListaRelatos({ relatos, meu }: { relatos: PostRepercussao[]; meu: boole
               {mes.split(' de ')[1]} · {lista.length} {lista.length === 1 ? 'relato' : 'relatos'}
             </span>
           </h3>
-          <ul className="grid gap-4 sm:grid-cols-2">
+          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {lista.map((r, i) => (
               <motion.li
                 key={r.id}
@@ -504,7 +504,7 @@ function ListaAcompanhando() {
     )
   }
   return (
-    <ul className="grid gap-6 sm:grid-cols-2">
+    <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
       <AnimatePresence mode="popLayout">
         {projetos.map((p) => {
           const foto = fotoDoProjeto(p.id)
