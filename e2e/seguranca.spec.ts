@@ -40,10 +40,10 @@ test.describe('Segurança no navegador', () => {
     expect(erros).toEqual([])
   })
 
-  test('com a CSP ligada, o órgão usa Central, Quadro e Painel sem violações', async ({ page }) => {
+  test('com a CSP ligada, o órgão usa Relatos, Projetos e Novo projeto sem violações', async ({ page }) => {
     const erros = vigiarErros(page)
     await entrar(page, 'gestor')
-    for (const rota of ['/feed', '/projetos', '/painel']) {
+    for (const rota of ['/feed', '/projetos', '/projetos/novo']) {
       await page.goto(rota)
       await page.waitForTimeout(2500)
     }

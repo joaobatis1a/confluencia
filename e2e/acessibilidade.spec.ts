@@ -13,7 +13,8 @@ const TELAS: { nome: string; conta?: Conta; rota: string; espera?: string }[] = 
   { nome: 'Relatar (cidadã)', conta: 'cidadã', rota: '/feed/novo' },
   { nome: 'Central (gestor)', conta: 'gestor', rota: '/feed', espera: 'li[id^="ticket-"]' },
   { nome: 'Quadro (gestor)', conta: 'gestor', rota: '/projetos', espera: 'ul li button' },
-  { nome: 'Painel (gestor)', conta: 'gestor', rota: '/painel', espera: 'h2' },
+  { nome: 'Novo projeto (gestor)', conta: 'gestor', rota: '/projetos/novo', espera: 'h2' },
+  { nome: 'Notificações (cidadã)', conta: 'cidadã', rota: '/notificacoes', espera: 'h1' },
 ]
 
 for (const t of TELAS) {
