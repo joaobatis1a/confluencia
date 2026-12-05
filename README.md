@@ -1,135 +1,155 @@
 # Confluência
 
-**Sua cidade tem voz.** Plataforma cívica para o Recife · React · TypeScript · Supabase
+**Plataforma cívica do Recife: do relato no mapa à obra entregue** · React · TypeScript · Supabase · MapLibre
 
-[![Demo ao vivo](https://img.shields.io/badge/demo-online-F5B800?style=flat-square)](https://confluencia-liart.vercel.app)
+[![Site no ar](https://img.shields.io/badge/site-online-FBBF24?style=flat-square)](https://confluencia-liart.vercel.app)
 [![React](https://img.shields.io/badge/React_19-20232A?style=flat-square&logo=react&logoColor=61DAFB)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=flat-square&logo=supabase&logoColor=white)](https://supabase.com)
-[![License: MIT](https://img.shields.io/badge/license-MIT-F5B800?style=flat-square)](LICENSE)
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-3675B8?style=flat-square)](LICENSE)
 
-O cidadão relata um problema no mapa, o relato ganha peso pela recorrência e pelos apoios, o órgão público responde em público, transforma o problema em projeto, abre uma consulta com voto secreto e auditável e publica a obra numa linha do tempo com prazos previstos e reais.
+> **Projeto acadêmico desenvolvido em equipe (3 pessoas), 4º período.**
+> Minha atuação: liderança do time e revisão dos pull requests, base do projeto, Feed com o mapa 3D e a interface do sistema (landing, entrar, perfil, notificações, área do órgão e PWA).
+> Repositório da equipe: este mesmo, [joaobatis1a/confluencia](https://github.com/joaobatis1a/confluencia).
 
-**No ar:** [confluencia-liart.vercel.app](https://confluencia-liart.vercel.app) · entre com as contas de demonstração da tela **Entrar**
+O Confluência liga quem mora no Recife ao órgão público que pode resolver o problema. O morador relata no mapa, a vizinhança apoia, o órgão responde em público, transforma o relato em projeto, abre uma consulta com voto secreto e mostra a obra numa linha do tempo com prazos previstos e reais.
 
-![O Recife na landing do Confluência](docs/img/landing-mapa.png)
+🔗 **Site no ar:** [confluencia-liart.vercel.app](https://confluencia-liart.vercel.app)
 
-> Projeto de disciplina do 4º período, feito por três pessoas. **Apresentação: primeira semana de dezembro de 2026 (data exata a confirmar).**
+![Confluência no computador e no celular: o Feed com o mapa do Recife e a lista de relatos, um projeto em consulta pública e a fila de relatos do órgão](docs/img/preview.png)
 
-## Sumário
+## Sobre
 
-- [O que faz](#o-que-faz)
-- [Contas de demonstração](#contas-de-demonstração)
-- [O que ficou fora do MVP](#o-que-ficou-fora-do-mvp)
-- [Documentação](#documentação)
-- [Stack](#stack)
-- [Como rodar](#como-rodar)
-- [Estrutura](#estrutura)
-- [Time e processo](#time-e-processo)
-- [Licença](#licença)
-
-## O que faz
-
-| Módulo | Para quem | O quê |
-|---|---|---|
-| **Feed** | Cidadão | Mapa 3D do Recife com os relatos; relatar com ponto no mapa; repercussão (recorrência + apoios); apoiar, comentar, seguir bairros; relato anônimo (sempre em Segurança); simulação ilustrativa de antes e depois |
-| **Projetos** | Cidadão e órgão | Projetos por etapa; proposta, custo, fotos e linha do tempo com atrasos em dias; consulta pública com voto secreto, comprovante e verificação pública |
-| **Painel** | Órgão verificado | Projetos do órgão, inclusive rejeitados; criar projeto ligado a um relato; publicar atualização; responder relatos oficialmente |
-| **Perfil** | Todos | Uma página pública com relatos, respostas, projetos acompanhados, bairros seguidos e a conta |
-
-O ciclo e os princípios estão em [Visão do produto](docs/visao-produto.md); cada tela, com capturas, no [Guia de uso](docs/guia-de-uso.md).
+- **Feed:** mapa 3D do Recife com os relatos e colunas que sobem onde a repercussão é maior. O mapa fica preso à cidade e aceita relatos só dentro dela.
+- **Relatar:** ponto no mapa, 8 categorias, foto e bairro escolhido entre os 94 bairros oficiais. Relato anônimo é possível (em Segurança, sempre anônimo).
+- **Repercussão:** cada relato ganha peso pela recorrência na área e pelos apoios. Dá para apoiar, comentar e seguir bairros.
+- **Projetos:** 5 etapas públicas (proposto, consulta, aprovado, execução, concluído), com custo, fotos e linha do tempo que mostra o atraso de cada marco em dias.
+- **Consulta pública:** voto secreto, com comprovante que qualquer pessoa pode conferir. O órgão não vota.
+- **Área do órgão:** fila de relatos por urgência com resposta oficial, quadro dos projetos do órgão, criação de projeto ligado a um relato e atualização guiada da obra.
+- **Notificações:** tela própria, com filtros, grupos por dia e marcar como lida.
+- **App instalável (PWA):** abre sem internet, guarda os blocos do mapa já vistos e avisa quando há versão nova. No celular, a navegação fica numa barra de abas embaixo.
 
 ## Contas de demonstração
 
-O cadastro está fechado no MVP. A tela **Entrar** tem um botão para cada conta; a senha das duas é `confluencia2026`.
+O cadastro está fechado no MVP. A tela **Entrar** tem um botão para cada conta:
 
-| Conta | E-mail | Papel |
-|---|---|---|
-| Marina | `cidada.demo@confluencia.app` | Cidadã: relata, apoia, comenta, segue bairros, vota |
-| Secretaria de Mobilidade | `gestor.demo@confluencia.app` | Órgão verificado: responde relatos, cria projetos, abre consulta, publica atualizações |
-
-Os dados das duas vêm de `supabase/seed-social-demo.sql` e `supabase/seed_projetos.sql`. O projeto **Reforma da iluminação da Av. Boa Viagem** fica em consulta até 20/12/2026 para a votação ao vivo.
+| Conta | Papel |
+|---|---|
+| Marina (moradora) | Relata, apoia, comenta, segue bairros e vota |
+| Secretaria de Mobilidade (órgão) | Responde relatos, cria projetos, abre consulta e publica atualizações |
 
 ## O que ficou fora do MVP
 
 | Fora | Por quê | Consequência hoje |
 |---|---|---|
-| Login com CPF / gov.br | Exige credenciamento | Identidade é e-mail e senha; o voto é consultivo e a tela diz isso |
-| Cadastro aberto | Sem identidade oficial, cada conta nova seria um voto a mais | Só as contas demo e contas criadas pelo time no painel |
+| Login com CPF ou gov.br | Exige credenciamento | A identidade é e-mail e senha. O voto é consultivo e a tela diz isso |
+| Cadastro aberto | Sem identidade oficial, cada conta nova seria um voto a mais | Só as contas de demonstração e as criadas pelo time |
 | Modelo preditivo de impacto | Não há dados nem modelo | A simulação de antes e depois é marcada como ilustrativa |
 | Moderação automatizada | Fora do escopo | Relato ofensivo ou falso sai só apagando no banco |
 
-Detalhes e plano de continuação em [Limitações e próximos passos](docs/limitacoes-e-proximos-passos.md).
+Detalhes em [Limitações e próximos passos](docs/limitacoes-e-proximos-passos.md).
 
-## Documentação
+## Decisões de design
 
-Índice completo em [`docs/README.md`](docs/README.md). Os principais:
-
-| Documento | Conteúdo |
-|---|---|
-| [Visão do produto](docs/visao-produto.md) | Problema, público, ciclo, escopo do MVP |
-| [Guia de uso](docs/guia-de-uso.md) | Cada tela e as contas de demonstração |
-| [Arquitetura](docs/arquitetura.md) | Módulos, rotas, fluxo de dados, mapas, desempenho, segurança |
-| [Banco de dados](docs/banco-de-dados.md) | Migrations, tabelas, funções, RLS e o que está aplicado |
-| [Qualidade e testes](docs/qualidade.md) | O que foi verificado e os problemas em aberto |
-| [Limitações e próximos passos](docs/limitacoes-e-proximos-passos.md) | O que o MVP não faz e o plano depois |
-| [Contribuições](docs/contribuicoes.md) | Quem fez o quê, com evidência |
+- **O mapa do topo da landing é uma imagem.** O Recife em 3D é desenhado uma vez pelo script `scripts/gerar-mapa-hero.mjs`, e os relatos reais entram por cima, na posição certa, com uma conta de projeção. A landing não baixa o MapLibre.
+- **O mapa do Feed se ajusta ao aparelho.** Em celular simples ou com economia de dados, o mapa usa menos resolução, prédios só de perto e nada de animação contínua.
+- **As regras ficam no banco.** Voto, resposta oficial e anonimato são garantidos por funções e Row Level Security no Supabase, não só pela tela.
+- **Uma visão por papel.** O mesmo endereço mostra o Feed para a moradora e a fila de relatos para o órgão.
 
 ## Stack
 
-- **React 19 + TypeScript + Vite 8**, rotas com React Router 7, carregadas sob demanda
-- **Tailwind CSS v4** com os tokens do design system em `src/index.css`
-- **MapLibre GL + deck.gl** no mapa do Feed (OpenFreeMap, sem chave de API)
-- **GSAP** (landing e títulos) e **Framer Motion** (interface)
-- **Supabase**: Postgres, Auth e Row Level Security; as regras sensíveis ficam no banco
-- **Vercel**: deploy a cada merge na `main`, preview por PR; `vercel.json` manda toda rota para o `index.html`, então recarregar em `/projetos/p1` não dá 404
+- **[React 19](https://react.dev) e [TypeScript](https://www.typescriptlang.org)**: interface e tipos do contrato de dados.
+- **[Vite 8](https://vite.dev)**: build, com cada página carregada sob demanda.
+- **[Tailwind CSS v4](https://tailwindcss.com)**: estilos, com os tokens do design system em `src/index.css`.
+- **[MapLibre GL](https://maplibre.org) e [deck.gl](https://deck.gl)**: mapa 3D do Feed, com o estilo do [OpenFreeMap](https://openfreemap.org) (sem chave de API).
+- **[Framer Motion](https://motion.dev) e [GSAP](https://gsap.com)**: animações da interface e da landing.
+- **[Supabase](https://supabase.com)**: Postgres, autenticação, Row Level Security e tempo real.
+- **[vite-plugin-pwa](https://vite-pwa-org.netlify.app)**: service worker e cache offline.
+- **[Playwright](https://playwright.dev)**: testes de ponta a ponta, com checagem de acessibilidade pelo axe.
 
-## Como rodar
+## Requisitos
+
+- Node.js 24.16 e npm 11.13 (versões testadas)
+- Um projeto no Supabase, para o Feed e o login
+
+## Como rodar localmente
 
 ```bash
 git clone https://github.com/joaobatis1a/confluencia.git
 cd confluencia
 npm install
-cp .env.example .env.local   # VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY
+cp .env.example .env.local
 npm run dev
 ```
 
-Sem `.env.local`, Projetos funciona em modo demonstração (votação simulada); o Feed e o login precisam do banco. Para montar um banco do zero, aplique `supabase/migrations/0001` a `0010` em ordem e depois os seeds `seed-social-demo.sql` e `seed_projetos.sql` (passo a passo, teste de RLS e backup em [`supabase/README.md`](supabase/README.md)).
+Preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` no `.env.local` e acesse `http://localhost:5173`. Sem o `.env.local`, Projetos abre em modo de demonstração, mas o Feed e o login precisam do banco.
 
-| Comando | Faz |
+Para montar um banco do zero, aplique as migrations de `supabase/migrations/` em ordem (0001 a 0016) e depois os seeds `seed-social-demo.sql` e `seed_projetos.sql`. O passo a passo está em [supabase/README.md](supabase/README.md).
+
+| Comando | O que faz |
 |---|---|
 | `npm run dev` | Servidor local |
-| `npm run build` | Tipagem + build de produção |
-| `npm run lint` | oxlint |
-| `npm run test:rls` | Tenta burlar as regras do banco pela API, como Marina e como Secretaria |
+| `npm run lint` | Verificação com oxlint |
+| `npm run e2e` | Build e testes de ponta a ponta com Playwright |
+| `npm run test:rls` | Tenta burlar as regras do banco pela API, como moradora e como órgão |
+| `node scripts/gerar-mapa-hero.mjs` | Gera de novo as imagens do mapa da landing |
+
+## Build / deploy
+
+```bash
+npm run build
+```
+
+O resultado fica em `dist/`. O deploy é feito pela [Vercel](https://vercel.com) a cada merge na `main`, com preview por pull request. O `vercel.json` manda toda rota para o `index.html` e define os cabeçalhos de segurança e do service worker. Ficam fora do Git: `node_modules/`, `dist/`, `.env.local`, `test-results/` e `playwright-report/`.
 
 ## Estrutura
 
 ```
-src/
-  pages/landing/       landing page
-  pages/auth/          tela de Entrar
-  features/feed/       módulo Feed (João)
-  features/projetos/   módulo Projetos (Ana); api.ts concentra as consultas
-  components/          barra, notificações, botão de relatar, UI
-  context/             sessão (Supabase Auth)
-  lib/                 cliente Supabase, repercussão, contas demo
-  types/database.ts    contrato de dados
-supabase/migrations/   esquema, RLS e funções (0001 a 0010)
-scripts/testar-rls.mjs tentativas de burla do RLS (npm run test:rls)
-docs/                  documentação
+confluencia/
+├── src/
+│   ├── pages/              # landing, entrar, notificações e 404
+│   ├── features/feed/      # Feed: mapa, relatos, relatar, perfil público
+│   ├── features/projetos/  # Projetos: lista, detalhe, votação, criar projeto
+│   ├── features/gestor/    # área do órgão: fila de relatos e quadro de projetos
+│   ├── components/         # barra do topo, barra de abas do celular, sino e peças comuns
+│   ├── pwa/                # aviso de versão nova e de sem conexão
+│   ├── lib/                # cliente Supabase, bairros, estilo do mapa, desempenho
+│   └── types/database.ts   # contrato de dados
+├── supabase/migrations/    # esquema, RLS e funções (0001 a 0016)
+├── scripts/                # teste de RLS, de cabeçalhos e gerador do mapa da landing
+├── e2e/                    # testes de ponta a ponta (Playwright)
+├── public/                 # ícones, manifesto do app e imagens do mapa
+└── docs/                   # documentação do projeto
 ```
 
-## Time e processo
+## Status do desenvolvimento
 
-| Pessoa | Frente | GitHub |
-|---|---|---|
-| João Batista (líder) | Frontend do Feed, geolocalização, visual | [@joaobatis1a](https://github.com/joaobatis1a) |
-| Ana Beatriz | Frontend de Projetos, apoio ao banco | [@anabeatrizlsf](https://github.com/anabeatrizlsf) |
-| Guilherme Araújo | Backend, autenticação, votação, deploy | [@guiaraujoo](https://github.com/guiaraujoo) |
+- ✅ Feed, relatar, apoios, comentários e bairros seguidos
+- ✅ Projetos, consulta pública e verificação de comprovante
+- ✅ Área do órgão e notificações
+- ✅ App instalável e uso sem internet
+- ✅ 53 testes de ponta a ponta passando
+- 🚧 Apresentação à banca na primeira semana de dezembro de 2026
 
-Quatro semanas de desenvolvimento (07/10 a 01/11) e apresentação na primeira semana de dezembro ([cronograma](docs/cronograma-atualizado.md)). A `main` é protegida: tudo entra por PR revisado ([ambiente colaborativo](docs/ambiente-colaborativo.md)).
+A documentação completa está em [docs/README.md](docs/README.md), com a [visão do produto](docs/visao-produto.md), o [guia de uso](docs/guia-de-uso.md), a [arquitetura](docs/arquitetura.md) e o [banco de dados](docs/banco-de-dados.md).
+
+## Créditos
+
+- **João Batista Neto** ([@joaobatis1a](https://github.com/joaobatis1a)): líder do time, Feed e geolocalização, interface do sistema.
+- **Ana Beatriz** ([@anabeatrizlsf](https://github.com/anabeatrizlsf)): front-end de Projetos, votação e apoio ao banco.
+- **Guilherme Araújo** ([@guiaraujoo](https://github.com/guiaraujoo)): Supabase, autenticação, RLS, regras de votação e deploy.
+- **Mapa:** dados do [OpenStreetMap](https://www.openstreetmap.org/copyright) e estilo do [OpenFreeMap](https://openfreemap.org).
+- **Fotos dos bairros e dos projetos:** [Wikimedia Commons](https://commons.wikimedia.org), com licenças livres. O autor e a licença aparecem em cada foto.
+
+Quem fez o quê, com evidência no histórico, está em [docs/contribuicoes.md](docs/contribuicoes.md).
+
+## Autor
+
+**João Batista Neto**, desenvolvedor front-end.
+
+- GitHub: [@joaobatis1a](https://github.com/joaobatis1a)
+- LinkedIn: [joao-batista-silva-neto](https://linkedin.com/in/joao-batista-silva-neto)
+- E-mail: [profissionalba1is1a@gmail.com](mailto:profissionalba1is1a@gmail.com)
 
 ## Licença
 
-MIT, veja [`LICENSE`](LICENSE). Autoria conjunta de João Batista, Ana Beatriz e Guilherme Araújo.
+Distribuído sob a licença MIT. Veja [LICENSE](LICENSE).

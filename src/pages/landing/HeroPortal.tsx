@@ -1,5 +1,4 @@
 import { lazy, Suspense, useRef } from 'react'
-import { Link } from 'react-router-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { SplitText } from 'gsap/SplitText'
@@ -22,14 +21,13 @@ interface HeroPortalProps {
   /** Todos os relatos, como pinos no mapa. */
   pontos: PontoMapa[]
   carregou: boolean
-  totais: { relatos: number; bairros: number }
   pronto: boolean
 }
 
 // Topo da landing: as palavras enormes e, entre elas, uma janela em cápsula
 // com o Recife vivo em 3D. Ao rolar, a janela se abre até a cidade ocupar a
 // tela inteira — a pessoa "entra" na cidade.
-export default function HeroPortal({ pontos, carregou, totais, pronto }: HeroPortalProps) {
+export default function HeroPortal({ pontos, carregou, pronto }: HeroPortalProps) {
   const secao = useRef<HTMLElement>(null)
 
   // Rolagem: a janela abre, as palavras saem para os lados, a cidade fica.
@@ -80,7 +78,6 @@ export default function HeroPortal({ pontos, carregou, totais, pronto }: HeroPor
             )
             .to('[data-linha="1"]', { xPercent: -60, opacity: 0, duration: 0.7 }, 0)
             .to('[data-linha="2"]', { xPercent: 60, opacity: 0, duration: 0.7 }, 0)
-            .fromTo('[data-dentro]', { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.35 }, 0.7)
         },
       )
       return () => mm.revert()
@@ -134,24 +131,6 @@ export default function HeroPortal({ pontos, carregou, totais, pronto }: HeroPor
           <span data-letras>tem voz.</span>
         </span>
       </h1>
-
-      {/* O que aparece quando a janela termina de abrir */}
-      <div
-        data-dentro
-        className="pointer-events-none absolute inset-0 flex items-end justify-center pb-[8vh] opacity-0"
-      >
-        <div className="pointer-events-auto mx-4 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-[28px] bg-white px-6 py-4 shadow-[0_30px_60px_-30px_rgba(27,24,19,0.6)]">
-          <p className="font-heading text-xl font-extrabold text-grafite-900 sm:text-2xl">
-            Este é o Recife <span className="font-serif font-normal italic text-amarelo-700">agora.</span>
-          </p>
-          <p className="text-sm text-grafite-500">
-            {totais.relatos} relatos · {totais.bairros} bairros
-          </p>
-          <Link to="/feed" className="rounded-full bg-amarelo-500 px-5 py-2.5 text-sm font-bold text-grafite-900">
-            Explorar o mapa →
-          </Link>
-        </div>
-      </div>
     </section>
   )
 }

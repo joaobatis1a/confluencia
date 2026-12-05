@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext'
 import { useEhGestor } from '../context/useEhGestor'
 import { useProjetosSalvos } from '../features/projetos/useProjetosSalvos'
 import Notificacoes from './Notificacoes'
+import { useCelular } from './useCelular'
 
 const Icone = ({ children }: { children: ReactNode }) => (
   <svg
@@ -32,14 +33,6 @@ const ICONES = {
   projetos: (
     <Icone>
       <path d="M4 20h16M6 20V9l6-4 6 4v11M10 20v-5h4v5" />
-    </Icone>
-  ),
-  painel: (
-    <Icone>
-      <rect x="4" y="4" width="7" height="7" rx="1.5" />
-      <rect x="13" y="4" width="7" height="4" rx="1.5" />
-      <rect x="13" y="10" width="7" height="10" rx="1.5" />
-      <rect x="4" y="13" width="7" height="7" rx="1.5" />
     </Icone>
   ),
   perfil: (
@@ -78,22 +71,19 @@ function NavCentral() {
   const itens: ItemNav[] = [
     {
       to: '/feed',
-      label: ehGestor ? 'Central' : 'Feed',
-      curto: ehGestor ? 'Central' : 'Feed',
+      label: ehGestor ? 'Relatos' : 'Feed',
+      curto: ehGestor ? 'Relatos' : 'Feed',
       icone: ICONES.feed,
       ativo: (p) => p === '/' || p.startsWith('/feed'),
     },
     {
       to: '/projetos',
-      label: ehGestor ? 'Quadro' : 'Projetos',
-      curto: ehGestor ? 'Quadro' : 'Projetos',
+      label: 'Projetos',
+      curto: 'Projetos',
       icone: ICONES.projetos,
-      ativo: (p) => p.startsWith('/projetos') && p !== '/projetos/novo',
+      ativo: (p) => p.startsWith('/projetos'),
     },
   ]
-  if (ehGestor) {
-    itens.push({ to: '/painel', label: 'Painel do órgão', curto: 'Painel', icone: ICONES.painel, ativo: (p) => p === '/painel' || p === '/projetos/novo' })
-  }
 
   return (
     <nav
@@ -142,7 +132,6 @@ function NavCentral() {
 // Botão de conta: avatar + nome + papel, abre um menu com o cartão de identidade.
 function MenuConta() {
   const { user, profile, signOut } = useAuth()
-  const ehGestor = useEhGestor()
   const { salvos } = useProjetosSalvos()
   const navigate = useNavigate()
   const id = useId()
@@ -261,7 +250,6 @@ function MenuConta() {
                   mostrar: true,
                   contagem: salvos.length,
                 },
-                { to: '/painel', rotulo: 'Painel de gestor', icone: ICONES.painel, mostrar: ehGestor },
               ] as { to: string; rotulo: string; icone: ReactNode; mostrar: boolean; contagem?: number }[])
                 .filter((i) => i.mostrar)
                 .map((item, i) => (
@@ -313,10 +301,13 @@ function MenuConta() {
 // não importa se à direita aparece "Entrar" ou o avatar — sem pulo de layout.
 export default function NavBar() {
   const { user, loading } = useAuth()
+  // No celular, com conta, a navegação e os avisos ficam na barra de baixo (BarraInferior).
+  const celular = useCelular()
+  const barraEmbaixo = celular && Boolean(user)
 
   return (
     <header className="sticky top-0 z-[1000] h-[57px] border-b border-grafite-200/80 bg-grafite-50">
-      <div className="mx-auto grid h-full max-w-7xl grid-cols-[auto_1fr_auto] sm:grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 sm:px-5">
+      <div className="mx-auto grid h-full max-w-7xl grid-cols-[1fr_auto] items-center gap-2 px-4 sm:grid-cols-[1fr_auto_1fr] sm:px-5">
         <Link to="/feed" className="group flex items-center gap-2.5 justify-self-start" aria-label="Confluência — início">
           <motion.img
             src="/logo.png"
@@ -328,19 +319,21 @@ export default function NavBar() {
             whileTap={{ scale: 0.9 }}
             transition={{ type: 'spring', stiffness: 400, damping: 12 }}
           />
-          <span className="hidden md:block font-heading text-lg font-extrabold text-grafite-900">Confluência</span>
+          <span className={`font-heading text-lg font-extrabold text-grafite-900 ${barraEmbaixo ? '' : 'hidden md:block'}`}>Confluência</span>
         </Link>
 
-        <div className="justify-self-center">
-          <NavCentral />
-        </div>
+        {!barraEmbaixo && (
+          <div className="justify-self-center max-sm:order-last max-sm:col-span-2 max-sm:hidden">
+            <NavCentral />
+          </div>
+        )}
 
         <div className="flex items-center gap-2 justify-self-end">
           {loading ? (
             <span className="h-10 w-10 animate-pulse rounded-full bg-grafite-200" />
           ) : user ? (
             <>
-              <Notificacoes />
+              {!barraEmbaixo && <Notificacoes />}
               <MenuConta />
             </>
           ) : (

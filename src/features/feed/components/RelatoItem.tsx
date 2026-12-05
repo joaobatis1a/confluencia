@@ -1,6 +1,5 @@
-import type { MouseEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { CATEGORIAS, STATUS_RESPOSTA_LABELS, type PerfilPublico, type PostRepercussao } from '../../../types/database'
 import { formatRelativo, REPERCUSSAO_STYLES, nivelRepercussao } from '../../../lib/repercussao'
 import { CATEGORIA_RGB } from '../cores'
@@ -21,38 +20,12 @@ interface RelatoItemProps {
   perfil?: PerfilPublico
 }
 
-const INCLINACAO = 7
-
-// Card da lista do Feed: inclina seguindo o mouse e acende um brilho na cor da
-// categoria onde está o cursor. Passar o mouse acende o pino no mapa; o alvo
-// à direita faz a câmera voar até o relato.
+// Card da lista do Feed: plano e sem efeitos de hover além da sombra. Passar o
+// mouse acende o pino no mapa; o alvo à direita faz a câmera voar até o relato.
 export default function RelatoItem({ post, ativo, onHover, onVerNoMapa, busca = '', perfil }: RelatoItemProps) {
-  const reduzir = useReducedMotion()
   const [r, g, b] = CATEGORIA_RGB[post.categoria]
   const categoria = CATEGORIAS.find((c) => c.value === post.categoria)?.label ?? post.categoria
   const nivel = REPERCUSSAO_STYLES[nivelRepercussao(post.repercussao)]
-
-  const mx = useMotionValue(0.5)
-  const my = useMotionValue(0.5)
-  const rotateX = useSpring(useTransform(my, [0, 1], [INCLINACAO, -INCLINACAO]), { stiffness: 260, damping: 22 })
-  const rotateY = useSpring(useTransform(mx, [0, 1], [-INCLINACAO, INCLINACAO]), { stiffness: 260, damping: 22 })
-  const brilho = useTransform(
-    [mx, my],
-    ([x, y]: number[]) =>
-      `radial-gradient(260px circle at ${x * 100}% ${y * 100}%, rgba(${r},${g},${b},0.16), transparent 65%)`,
-  )
-
-  function mover(e: MouseEvent<HTMLDivElement>) {
-    const caixa = e.currentTarget.getBoundingClientRect()
-    mx.set((e.clientX - caixa.left) / caixa.width)
-    my.set((e.clientY - caixa.top) / caixa.height)
-  }
-
-  function sair() {
-    mx.set(0.5)
-    my.set(0.5)
-    onHover(null)
-  }
 
   return (
     <motion.li
@@ -61,31 +34,17 @@ export default function RelatoItem({ post, ativo, onHover, onVerNoMapa, busca = 
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.95 }}
       transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-      style={{ perspective: 800 }}
     >
-      <motion.div
-        onMouseMove={reduzir ? undefined : mover}
+      <div
         onMouseEnter={() => onHover(post.id)}
-        onMouseLeave={sair}
-        style={reduzir ? undefined : { rotateX, rotateY }}
-        animate={{ y: ativo ? -2 : 0 }}
+        onMouseLeave={() => onHover(null)}
+        style={ativo ? { borderColor: `rgb(${r},${g},${b})` } : undefined}
         className={`group relative overflow-hidden rounded-[20px] border bg-white transition-[border-color,box-shadow] duration-300 ${
           ativo
-            ? 'border-transparent shadow-[0_16px_34px_-14px_rgba(27,24,19,0.35)]'
+            ? 'shadow-[0_16px_34px_-14px_rgba(27,24,19,0.35)]'
             : 'border-grafite-200/70 shadow-[0_2px_6px_-3px_rgba(27,24,19,0.12)] hover:shadow-[0_16px_34px_-14px_rgba(27,24,19,0.35)]'
         }`}
       >
-        <motion.span aria-hidden className="pointer-events-none absolute inset-0" style={{ background: brilho }} />
-        {ativo && (
-          <motion.span
-            layoutId="relato-ativo-contorno"
-            aria-hidden
-            className="pointer-events-none absolute inset-0 rounded-[20px] ring-2"
-            style={{ ['--tw-ring-color' as string]: `rgb(${r},${g},${b})` }}
-            transition={{ type: 'spring', stiffness: 500, damping: 40 }}
-          />
-        )}
-
         <Link to={`/feed/${post.id}`} tabIndex={-1} aria-hidden className="relative block">
           <CapaRelato fotoUrl={post.foto_url} bairro={post.bairro} className="h-24" />
         </Link>
@@ -164,7 +123,7 @@ export default function RelatoItem({ post, ativo, onHover, onVerNoMapa, busca = 
             <path d="M12 2v3M12 19v3M2 12h3M19 12h3" strokeLinecap="round" />
           </svg>
         </motion.button>
-      </motion.div>
+      </div>
     </motion.li>
   )
 }

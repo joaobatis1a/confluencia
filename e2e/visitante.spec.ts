@@ -5,7 +5,7 @@ test.describe('Visitante (sem login)', () => {
   test('a landing abre e o menu rola até as seções, sem entrar no sistema', async ({ page }) => {
     const erros = vigiarErros(page)
     // O menu se esconde ao descer a página; cada seção é testada numa visita nova.
-    for (const rotulo of ['Como funciona', 'A cidade', 'Em números', 'Experimente']) {
+    for (const rotulo of ['Como funciona', 'A cidade', 'Em números']) {
       await page.goto('/')
       await page.getByRole('link', { name: rotulo }).first().click()
       await expect(page).toHaveURL(/localhost:5191\/$/)
@@ -23,10 +23,10 @@ test.describe('Visitante (sem login)', () => {
     await expect(page.getByRole('button', { name: /Entrar como gestor/i })).toBeVisible()
   })
 
-  test('o painel do órgão não abre para quem não é órgão', async ({ page }) => {
-    await page.goto('/painel')
-    await expect(page.getByText(/painel do órgão é só para|Entrar|entre/i).first()).toBeVisible()
-    await expect(page.getByRole('heading', { name: /Bom dia|Boa tarde|Boa noite/ })).toHaveCount(0)
+  test('a criação de projeto não abre para quem não é órgão', async ({ page }) => {
+    await page.goto('/projetos/novo')
+    await expect(page.getByText(/é só para contas de órgãos públicos|Entrar|entre/i).first()).toBeVisible()
+    await expect(page.getByRole('heading', { name: /O que a cidade vai ganhar/ })).toHaveCount(0)
   })
 
   test('Projetos é público e mostra os projetos', async ({ page }) => {

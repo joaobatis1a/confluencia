@@ -4,10 +4,11 @@ import { setWorkerUrl } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { aplicarBloqueio } from '../bloqueio'
+import { aparelhoFraco, resolucaoMapa } from '../../../lib/desempenho'
+import { useEstiloMapa } from '../../../lib/estiloMapa'
 
 setWorkerUrl(workerUrl)
 
-const ESTILO = 'https://tiles.openfreemap.org/styles/positron'
 
 interface MapaOrbitaProps {
   latitude: number
@@ -19,6 +20,7 @@ interface MapaOrbitaProps {
 // torno do ponto relatado, com prédios em 3D, e para. Girar para sempre
 // custava ~570 ms de JavaScript por segundo, mesmo com a página parada.
 export default function MapaOrbita({ latitude, longitude, cor }: MapaOrbitaProps) {
+  const estilo = useEstiloMapa()
   const mapRef = useRef<MapRef>(null)
 
   const aoCarregar = useCallback(() => {
@@ -47,17 +49,21 @@ export default function MapaOrbita({ latitude, longitude, cor }: MapaOrbitaProps
     // Começa com o crédito do mapa recolhido (só o "i"): aberto, ele cobre o título no celular.
     map.getContainer().querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show')
     // A animação é do próprio MapLibre: termina sozinha e para se a pessoa arrastar o mapa.
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!aparelhoFraco() && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       map.rotateTo(map.getBearing() + 70, { duration: 12000, easing: (x) => 1 - (1 - x) * (1 - x) })
     }
   }, [])
 
+  if (!estilo) return <div className="h-full w-full bg-[#f6f3ec]" />
+
   return (
     <Map
       fadeDuration={0}
+      pixelRatio={resolucaoMapa()}
+      canvasContextAttributes={{ antialias: !aparelhoFraco() }}
       ref={mapRef}
       initialViewState={{ latitude, longitude, zoom: 16.4, pitch: 62, bearing: -20 }}
-      mapStyle={ESTILO}
+      mapStyle={estilo}
       onLoad={aoCarregar}
       style={{ width: '100%', height: '100%' }}
       attributionControl={{ compact: true }}

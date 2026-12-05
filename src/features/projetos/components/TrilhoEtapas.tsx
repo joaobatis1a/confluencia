@@ -18,13 +18,13 @@ export default function TrilhoEtapas({ contagem, total, value, onChange }: Trilh
   ]
 
   return (
-    <div role="radiogroup" aria-label="Filtrar por etapa" className="relative -mx-5 overflow-x-auto px-5 pb-2 [scrollbar-width:none]">
+    <div role="radiogroup" aria-label="Filtrar por etapa" className="relative -mx-5 overflow-x-auto px-5 pb-2 [scrollbar-width:none] max-sm:[mask-image:linear-gradient(to_right,black_80%,transparent)]">
       <div className="relative inline-flex min-w-max items-start">
         {/* Linha do trilho, desenhada da esquerda para a direita ao abrir. */}
-        <span aria-hidden className="absolute left-[60px] right-[60px] top-[26px] h-[3px] rounded-full bg-grafite-200" />
+        <span aria-hidden className="absolute left-[46px] right-[46px] sm:left-[60px] sm:right-[60px] top-[26px] h-[3px] rounded-full bg-grafite-200" />
         <motion.span
           aria-hidden
-          className="absolute left-[60px] right-[60px] top-[26px] h-[3px] origin-left rounded-full bg-gradient-to-r from-amarelo-300 via-amarelo-500 to-status-verde-500"
+          className="absolute left-[46px] right-[46px] sm:left-[60px] sm:right-[60px] top-[26px] h-[3px] origin-left rounded-full bg-gradient-to-r from-amarelo-300 via-amarelo-500 to-status-verde-500"
           initial={{ scaleX: 0 }}
           animate={{ scaleX: 1 }}
           transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
@@ -40,7 +40,7 @@ export default function TrilhoEtapas({ contagem, total, value, onChange }: Trilh
               role="radio"
               aria-checked={ativo}
               onClick={() => onChange(o.valor)}
-              className="group relative flex w-[120px] flex-col items-center gap-2 pt-1"
+              className="group relative flex w-[92px] flex-col sm:w-[120px] items-center gap-2 pt-1"
             >
               <motion.span
                 initial={{ scale: 0 }}

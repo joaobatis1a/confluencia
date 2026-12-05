@@ -5,7 +5,10 @@ import RequireInstitutional from './components/RequireInstitutional'
 import PageTransition from './components/PageTransition'
 import NavBar from './components/NavBar'
 import BotaoRelatar from './components/BotaoRelatar'
+import BarraInferior from './components/BarraInferior'
+import PaginaNaoEncontrada from './pages/PaginaNaoEncontrada'
 import PorVisao from './components/PorVisao'
+import PwaStatus from './pwa/PwaStatus'
 
 // Cada página vira um pedaço separado do JavaScript, baixado só quando é aberta:
 // quem chega pela landing não precisa baixar o mapa 3D do Feed, e vice-versa.
@@ -16,9 +19,9 @@ const PostDetailPage = lazy(() => import('./features/feed/pages/PostDetailPage')
 const PerfilPublicoPage = lazy(() => import('./features/feed/pages/PerfilPublicoPage'))
 const ProjetosPage = lazy(() => import('./features/projetos/pages/ProjetosPage'))
 const ProjetoDetailPage = lazy(() => import('./features/projetos/pages/ProjetoDetailPage'))
-const PainelGestorPage = lazy(() => import('./features/projetos/pages/PainelGestorPage'))
 const CriarProjetoPage = lazy(() => import('./features/projetos/pages/CriarProjetoPage'))
 const LoginPage = lazy(() => import('./pages/auth/LoginPage'))
+const NotificacoesPage = lazy(() => import('./pages/notificacoes/NotificacoesPage'))
 const PerfilPage = lazy(() => import('./pages/perfil/PerfilPage'))
 const CentralRelatosPage = lazy(() => import('./features/gestor/CentralRelatosPage'))
 const QuadroProjetosPage = lazy(() => import('./features/gestor/QuadroProjetosPage'))
@@ -44,21 +47,15 @@ function AnimatedRoutes() {
           }
         />
         <Route path="/projetos/:id" element={<PageTransition><ProjetoDetailPage /></PageTransition>} />
-        <Route
-          path="/painel"
-          element={
-            <PageTransition>
-              <RequireInstitutional>
-                <PainelGestorPage />
-              </RequireInstitutional>
-            </PageTransition>
-          }
-        />
+        {/* O antigo Painel do órgão foi absorvido: relatos na Central, projetos no Quadro. */}
+        <Route path="/painel" element={<Navigate to="/feed" replace />} />
         <Route path="/entrar" element={<PageTransition><LoginPage /></PageTransition>} />
         {/* MVP: cadastro fechado — a tela de entrar explica e lista as contas de demonstração. */}
         <Route path="/cadastro" element={<Navigate to="/entrar?cadastro=1" replace />} />
+        <Route path="/notificacoes" element={<PageTransition><NotificacoesPage /></PageTransition>} />
         <Route path="/perfil" element={<PageTransition><PerfilPage /></PageTransition>} />
         <Route path="/u/:id" element={<PageTransition><PerfilPublicoPage /></PageTransition>} />
+        <Route path="*" element={<PageTransition><PaginaNaoEncontrada /></PageTransition>} />
       </Routes>
     </AnimatePresence>
   )
@@ -88,6 +85,8 @@ function App() {
         <AnimatedRoutes />
       </Suspense>
       <BotaoRelatar />
+      <BarraInferior />
+      <PwaStatus />
     </div>
   )
 }

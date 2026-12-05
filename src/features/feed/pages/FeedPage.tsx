@@ -14,6 +14,7 @@ import { useDesktop } from '../useDesktop'
 import { usePerfis } from '../perfis'
 import { useBairrosSeguidos } from '../useBairrosSeguidos'
 import { normalizar } from '../busca'
+import { aparelhoFraco } from '../../../lib/desempenho'
 import { nivelRepercussao } from '../../../lib/repercussao'
 import { RAMPA_REPERCUSSAO, rgb } from '../cores'
 import { CATEGORIAS, type Categoria, type PostRepercussao } from '../../../types/database'
@@ -41,7 +42,7 @@ export default function FeedPage() {
   const [bairro, setBairro] = useState('')
   const [destaque, setDestaque] = useState<string | null>(null)
   const [foco, setFoco] = useState<{ id: string; seq: number } | null>(null)
-  const [modo3d, setModo3d] = useState(true)
+  const [modo3d, setModo3d] = useState(() => !aparelhoFraco())
   // Ao rolar a lista, o cabeçalho do painel se recolhe e devolve espaço aos cards.
   const [compacto, setCompacto] = useState(false)
   const [busca, setBusca] = useState('')
@@ -380,7 +381,7 @@ export default function FeedPage() {
   )
 
   return (
-    <div ref={raiz} className="relative h-[calc(100dvh-57px)] overflow-hidden bg-grafite-200">
+    <div ref={raiz} className="relative h-[calc(100dvh-57px-var(--barra-inferior))] overflow-hidden bg-grafite-200">
       <div className="absolute inset-0">
         <Suspense
           fallback={
