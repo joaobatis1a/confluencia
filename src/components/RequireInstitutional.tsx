@@ -4,7 +4,7 @@ import { isSupabaseConfigured } from '../lib/supabase'
 import { Card } from './ui'
 
 /**
- * Protege /painel — só quem tem profiles.institucional_verificado = true
+ * Protege /projetos/novo — só quem tem profiles.institucional_verificado = true
  * pode ver. Isso é a checagem no frontend (UX: mensagem clara em vez de tela
  * vazia); a proteção que realmente importa é o RLS no banco
  * (supabase/migrations/0004_rls_policies.sql), que bloqueia a leitura/escrita
@@ -40,7 +40,7 @@ export default function RequireInstitutional({ children }: { children: ReactNode
         <Card>
           <p className="text-sm text-grafite-900 font-medium mb-1">Acesso restrito</p>
           <p className="text-sm text-grafite-500">
-            O painel de gestor é só para contas de órgãos públicos verificadas. Se você representa um
+            Esta área é só para contas de órgãos públicos verificadas. Se você representa um
             órgão do Recife, fale com a equipe do Confluência para verificar a sua conta.
           </p>
         </Card>
