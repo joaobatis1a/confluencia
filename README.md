@@ -15,7 +15,7 @@ O Confluência liga quem mora no Recife ao órgão público que pode resolver o 
 
 🔗 **Site no ar:** [confluencia-liart.vercel.app](https://confluencia-liart.vercel.app)
 
-![Confluência no computador e no celular: o Feed com o mapa do Recife e a lista de relatos, um projeto em consulta pública e a fila de relatos do órgão](docs/img/preview.png)
+![Landing nova do Confluência no computador e no celular: o título "Sua cidade tem voz." sobre o mapa 3D do centro do Recife com os relatos reais](docs/img/preview.png)
 
 ## Sobre
 
