@@ -7,10 +7,11 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import { dentroDoRecife } from '../../../lib/recife'
 import { aplicarBloqueio } from '../bloqueio'
 import AvisoBloqueio from './AvisoBloqueio'
+import { aparelhoFraco, resolucaoMapa } from '../../../lib/desempenho'
+import { useEstiloMapa } from '../../../lib/estiloMapa'
 
 setWorkerUrl(workerUrl)
 
-const ESTILO = 'https://tiles.openfreemap.org/styles/positron'
 const RECIFE = { latitude: -8.06, longitude: -34.9 }
 
 interface MapaEscolhaProps {
@@ -23,6 +24,7 @@ interface MapaEscolhaProps {
 
 // Mapa do "Relatar problema": toque para soltar o pino, arraste para ajustar.
 export default function MapaEscolha({ valor, onEscolher, cor, onFora }: MapaEscolhaProps) {
+  const estilo = useEstiloMapa()
   const mapRef = useRef<MapRef>(null)
   const [carregado, setCarregado] = useState(false)
   // Toque fora da cidade: um cadeado treme no ponto e some sozinho.
@@ -57,7 +59,7 @@ export default function MapaEscolha({ valor, onEscolher, cor, onFora }: MapaEsco
         type: 'fill-extrusion',
         source: 'openmaptiles',
         'source-layer': 'building',
-        minzoom: 14,
+        minzoom: aparelhoFraco() ? 15 : 14,
         paint: {
           'fill-extrusion-color': '#ebe3cf',
           'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 8],
@@ -77,12 +79,15 @@ export default function MapaEscolha({ valor, onEscolher, cor, onFora }: MapaEsco
     map.flyTo({ center: [valor[1], valor[0]], zoom: Math.max(map.getZoom(), 16), pitch: 50, duration: 1200 })
   }, [valor])
 
+  if (!estilo) return <div className="h-full w-full bg-[#f6f3ec]" />
+
   return (
     <Map
       fadeDuration={0}
+      pixelRatio={resolucaoMapa()}
       ref={mapRef}
       initialViewState={{ ...RECIFE, zoom: 12.3, pitch: 35 }}
-      mapStyle={ESTILO}
+      mapStyle={estilo}
       onLoad={aoCarregar}
       onClick={(e: MapLayerMouseEvent) => escolher(e.lngLat.lat, e.lngLat.lng)}
       cursor="crosshair"
