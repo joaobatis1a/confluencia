@@ -14,15 +14,15 @@ test.describe('Cidadã (conta demo)', () => {
     expect(erros).toEqual([])
   })
 
-  test('a barra mostra Feed e Projetos, e não o painel do órgão', async ({ page }) => {
+  test('a barra mostra Feed e Projetos, e nada de área do órgão', async ({ page }) => {
     const nav = page.getByRole('navigation', { name: 'Principal' })
     await expect(nav.getByRole('link', { name: 'Feed' })).toBeVisible()
     await expect(nav.getByRole('link', { name: 'Projetos' })).toBeVisible()
     await expect(nav.getByRole('link', { name: /Painel/ })).toHaveCount(0)
   })
 
-  test('o painel do órgão está bloqueado para a cidadã', async ({ page }) => {
-    await page.goto('/painel')
+  test('a criação de projeto está bloqueada para a cidadã', async ({ page }) => {
+    await page.goto('/projetos/novo')
     await expect(page.getByText(/só para contas de órgãos públicos/i)).toBeVisible()
   })
 
