@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import Map, { NavigationControl, useControl, type MapRef } from 'react-map-gl/maplibre'
+import Map, { Marker, NavigationControl, useControl, type MapRef } from 'react-map-gl/maplibre'
 import { MapboxOverlay, type MapboxOverlayProps } from '@deck.gl/mapbox'
 import { HexagonLayer } from '@deck.gl/aggregation-layers'
 import { ScatterplotLayer, TextLayer } from '@deck.gl/layers'
@@ -7,29 +7,33 @@ import { setWorkerUrl } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { CATEGORIAS, type PostRepercussao } from '../../../types/database'
-import { CATEGORIA_RGB, RAMPA_REPERCUSSAO } from '../cores'
+import { CATEGORIA_RGB, RAMPA_REPERCUSSAO, rgb } from '../cores'
 import { agrupar } from '../agrupar'
 import { aplicarBloqueio } from '../bloqueio'
 import AvisoBloqueio from './AvisoBloqueio'
+import { aparelhoFraco, resolucaoMapa } from '../../../lib/desempenho'
+import { useEstiloMapa } from '../../../lib/estiloMapa'
 
 // O MapLibre 6 acha o próprio worker relativo ao módulo; o pré-empacotamento
 // do Vite muda esse caminho, então apontamos o arquivo explicitamente.
 setWorkerUrl(workerUrl)
 
-const ESTILO = 'https://tiles.openfreemap.org/styles/positron'
 const RECIFE = { longitude: -34.915, latitude: -8.07 }
 const DIA_MS = 86_400_000
 // Pinos a menos disso (em pixels) viram um grupo; a partir deste zoom, nunca agrupa.
 const RAIO_GRUPO = 30
 const ZOOM_SEM_GRUPO = 16
 const reduzirMovimento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const LEVE = aparelhoFraco()
+// Inclinação do modo 3D: com menos ângulo o mapa alcança menos horizonte e carrega bem menos blocos.
+const PITCH_3D = 45
 
 // O tooltip do deck.gl recebe HTML cru — texto de usuário precisa ser escapado.
 const escapar = (texto: string) =>
   texto.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
 
 function DeckOverlay({ aoCriar, ...props }: MapboxOverlayProps & { aoCriar: (overlay: MapboxOverlay) => void }) {
-  const overlay = useControl<MapboxOverlay>(() => new MapboxOverlay({ ...props, useDevicePixels: 1.5 }))
+  const overlay = useControl<MapboxOverlay>(() => new MapboxOverlay({ ...props, useDevicePixels: resolucaoMapa() }))
   overlay.setProps(props)
   useEffect(() => aoCriar(overlay), [overlay, aoCriar])
   return null
@@ -41,20 +45,6 @@ interface Aglomerado {
   posicao: [number, number]
   quantidade: number
   posts: PostRepercussao[]
-}
-
-// Pulso dos relatos da última semana: um anel que cresce e some (fase de 0 a 1).
-function camadaPulso(recentes: PostRepercussao[], fase: number) {
-  return new ScatterplotLayer<PostRepercussao>({
-    id: 'pulso-recentes',
-    data: recentes,
-    getPosition: (p) => [p.longitude, p.latitude],
-    radiusUnits: 'pixels',
-    getRadius: 7 + fase * 24,
-    getFillColor: (p) => [...CATEGORIA_RGB[p.categoria], Math.round(150 * (1 - fase))],
-    updateTriggers: { getRadius: fase, getFillColor: fase },
-    parameters: { depthCompare: 'always' },
-  })
 }
 
 interface MapaVivoProps {
@@ -71,6 +61,7 @@ interface MapaVivoProps {
 // chão onde há mais repercussão (soma de recorrência + apoios por área) e
 // pinos por categoria — os relatos da última semana pulsam.
 export default function MapaVivo({ posts, ativoId, foco, modo3d, onHover, onSelect }: MapaVivoProps) {
+  const estilo = useEstiloMapa()
   const mapRef = useRef<MapRef>(null)
   const overlayRef = useRef<MapboxOverlay | null>(null)
   const guardarOverlay = useCallback((o: MapboxOverlay) => {
@@ -79,8 +70,6 @@ export default function MapaVivo({ posts, ativoId, foco, modo3d, onHover, onSele
   const [colunasDePe, setColunasDePe] = useState(false)
   // Muda a cada fim de movimento da câmera: é o que refaz os grupos.
   const [camera, setCamera] = useState(0)
-  // Enquanto a câmera se move, o pulso para: o mapa já tem trabalho de sobra.
-  const movendo = useRef(false)
 
   // Personaliza a base depois que o estilo carrega: rios em destaque e
   // prédios em 3D num tom quente, para casar com o creme da interface.
@@ -99,7 +88,7 @@ export default function MapaVivo({ posts, ativoId, foco, modo3d, onHover, onSele
         type: 'fill-extrusion',
         source: 'openmaptiles',
         'source-layer': 'building',
-        minzoom: 14,
+        minzoom: LEVE ? 15 : 14,
         paint: {
           'fill-extrusion-color': '#ebe3cf',
           'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 8],
@@ -114,15 +103,17 @@ export default function MapaVivo({ posts, ativoId, foco, modo3d, onHover, onSele
     // No celular é a gaveta que cobre a metade de baixo.
     if (window.matchMedia('(min-width: 1024px)').matches) map.setPadding({ left: 500, top: 0, right: 0, bottom: 0 })
     else map.setPadding({ left: 0, top: 0, right: 0, bottom: Math.round(map.getContainer().clientHeight * 0.5) })
-    const voo = reduzirMovimento() ? 0 : 2600
-    map.flyTo({ center: [RECIFE.longitude, RECIFE.latitude], zoom: 12.6, pitch: 55, bearing: -18, duration: voo })
+    const voo = reduzirMovimento() ? 0 : LEVE ? 1200 : 2600
+    map.flyTo({ center: [RECIFE.longitude, RECIFE.latitude], zoom: 12.6, pitch: PITCH_3D, bearing: -18, duration: voo })
     setTimeout(() => setColunasDePe(true), voo * 0.35)
   }, [])
 
   useEffect(() => {
     const map = mapRef.current?.getMap()
     if (!map) return
-    map.easeTo({ pitch: modo3d ? 55 : 0, bearing: modo3d ? -18 : 0, duration: reduzirMovimento() ? 0 : 900 })
+    // Sem 3D, os prédios saem de cena (extrusão custa caro mesmo vista de cima).
+    if (map.getLayer('predios-3d')) map.setLayoutProperty('predios-3d', 'visibility', modo3d ? 'visible' : 'none')
+    map.easeTo({ pitch: modo3d ? PITCH_3D : 0, bearing: modo3d ? -18 : 0, duration: reduzirMovimento() ? 0 : 900 })
   }, [modo3d])
 
   useEffect(() => {
@@ -132,7 +123,7 @@ export default function MapaVivo({ posts, ativoId, foco, modo3d, onHover, onSele
     map.flyTo({
       center: [post.longitude, post.latitude],
       zoom: 15.6,
-      pitch: modo3d ? 60 : 0,
+      pitch: modo3d ? 50 : 0,
       duration: reduzirMovimento() ? 0 : 1700,
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -204,7 +195,7 @@ export default function MapaVivo({ posts, ativoId, foco, modo3d, onHover, onSele
       colorRange: RAMPA_REPERCUSSAO,
       radius: 380,
       coverage: 0.82,
-      extruded: true,
+      extruded: !LEVE,
       elevationRange: [0, 900],
       elevationScale: colunasDePe && modo3d ? 1 : 0,
       // De perto, a área de repercussão cobriria as ruas: some aos poucos a partir do zoom 13,5.
@@ -264,46 +255,49 @@ export default function MapaVivo({ posts, ativoId, foco, modo3d, onHover, onSele
     }),
   ], [posts, soltos, aglomerados, zoom, ativoId, colunasDePe, modo3d, onHover, onSelect, abrirGrupo])
 
-  // O pulso roda fora do React: a cada quadro só a camada dele é trocada no
-  // overlay, sem redesenhar a tela inteira. Sem relato recente, nada roda.
-  useEffect(() => {
-    if (reduzirMovimento() || recentes.length === 0) return
-    let frame = 0
-    let ultimo = 0
-    const inicio = performance.now()
-    const tick = (agora: number) => {
-      frame = requestAnimationFrame(tick)
-      if (movendo.current || agora - ultimo < 50) return // ~20 quadros por segundo bastam para um pulso
-      ultimo = agora
-      overlayRef.current?.setProps({ layers: [...camadas, camadaPulso(recentes, ((agora - inicio) % 1800) / 1800)] })
-    }
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
-  }, [camadas, recentes])
+  if (!estilo) return <div className="h-full w-full bg-[#f6f3ec]" />
 
   return (
     <Map
       ref={mapRef}
       initialViewState={{ ...RECIFE, zoom: 11.2, pitch: 0, bearing: 0 }}
-      mapStyle={ESTILO}
+      mapStyle={estilo}
       onLoad={aoCarregar}
       onMoveStart={() => {
-        movendo.current = true
+        // Enquanto a câmera anda, nada de "o que está sob o mouse": essa leitura
+        // (readPixels) trava a GPU a cada movimento do ponteiro.
+        overlayRef.current?.setProps({ _pickable: false } as MapboxOverlayProps)
       }}
       onMoveEnd={() => {
-        movendo.current = false
+        overlayRef.current?.setProps({ _pickable: true } as MapboxOverlayProps)
         setCamera((c) => c + 1)
       }}
       fadeDuration={0}
+      pixelRatio={resolucaoMapa()}
+      canvasContextAttributes={{ antialias: !LEVE }}
+      renderWorldCopies={false}
+      maxPitch={60}
       cursor={ativoId ? 'pointer' : 'grab'}
       style={{ width: '100%', height: '100%' }}
       attributionControl={{ compact: true }}
     >
+      {/* Pulso dos relatos da última semana: anel em CSS (compositor), sem
+          redesenhar o mapa. Antes era uma camada trocada ~11x por segundo. */}
+      {!LEVE &&
+        recentes.map((p) => (
+          <Marker key={p.id} longitude={p.longitude} latitude={p.latitude} anchor="center" style={{ pointerEvents: 'none' }}>
+            <span
+              aria-hidden
+              className="anima-continua block h-9 w-9 rounded-full"
+              style={{ background: rgb(CATEGORIA_RGB[p.categoria]), animation: 'ping-mapa 1.8s cubic-bezier(0,0,0.2,1) infinite' }}
+            />
+          </Marker>
+        ))}
       <NavigationControl position="bottom-right" visualizePitch style={{ marginBottom: 84, marginRight: 14 }} />
       <AvisoBloqueio className="right-16 bottom-[52px] hidden lg:inline-flex" />
       <DeckOverlay
         aoCriar={guardarOverlay}
-        layers={recentes.length ? [...camadas, camadaPulso(recentes, 0)] : camadas}
+        layers={camadas}
         getTooltip={({ object }) => {
           const g = object as Aglomerado | undefined
           if (g?.quantidade) {
