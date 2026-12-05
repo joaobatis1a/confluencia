@@ -5,11 +5,12 @@ import { CATEGORIAS, type Categoria, type PostRepercussao } from '../../types/da
 import { CATEGORIA_RGB, rgb } from '../feed/cores'
 import IconeCategoria from '../feed/components/IconeCategoria'
 import AnelRepercussao from '../feed/components/AnelRepercussao'
+import FolhaCelular from '../../components/FolhaCelular'
 import { useDesktop } from '../feed/useDesktop'
 import { nivelRepercussao, type RepercussaoNivel } from '../../lib/repercussao'
 import { diasDesde, faseDoRelato, useRelatosGestor, type Fase } from './dados'
 import { BarrasBairros, CountUp, Painel, RoscaCategorias, Sparkline } from './graficos'
-import CentralShell, { KpiCard } from './CentralShell'
+import CentralShell, { FAIXA_KPI, LINHA_ROLAVEL, KpiCard } from './CentralShell'
 import DetalheRelato, { Chip } from './DetalheRelato'
 
 // Feed do órgão: uma fila de trabalho. Os filtros mostram quantos relatos tem
@@ -118,8 +119,8 @@ export default function CentralRelatosPage() {
   }
 
   return (
-    <CentralShell kicker="Central de relatos" titulo="O que a cidade está pedindo" sub="Os relatos da cidade inteira, do mais urgente ao menos. Clique num relato para ver tudo e responder sem sair daqui.">
-      <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <CentralShell kicker="Relatos da população" titulo="O que a cidade está pedindo" sub="Os relatos da cidade inteira, do mais urgente ao menos. Clique num relato para ver tudo e responder sem sair daqui.">
+      <div className={FAIXA_KPI}>
         <KpiCard indice={0} tom="vermelho" icone="alerta" valor={<CountUp valor={pend.length} />} rotulo="sem resposta" frase="esperando o órgão" ativo={fase === 'pendente' && urg === 'todas'} onClick={() => filtrar('pendente', 'todas')} />
         <KpiCard indice={1} tom="amarelo" icone="chama" valor={<CountUp valor={pend.filter((r) => nivelRepercussao(r.repercussao) === 'alta').length} />} rotulo="alta repercussão" frase="a vizinhança apoiou" ativo={fase === 'pendente' && urg === 'alta'} onClick={() => filtrar('pendente', 'alta')} />
         <KpiCard indice={2} tom="azul" icone="relogio" valor={<CountUp valor={pend.filter((r) => diasDesde(r.created_at) > 7).length} />} rotulo="há mais de 7 dias" frase="sem ninguém responder" onClick={() => { filtrar('pendente', 'todas'); setOrdem('antigos') }} />
@@ -129,12 +130,12 @@ export default function CentralRelatosPage() {
       {/* Filtros */}
       <div className="mt-6 rounded-[28px] bg-white p-4 shadow-[0_2px_8px_-4px_rgba(27,24,19,0.12)] ring-1 ring-grafite-200 sm:p-5">
         <div className="flex flex-wrap items-center gap-3">
-          <div role="radiogroup" aria-label="Situação" className="flex flex-wrap gap-1 rounded-full bg-grafite-100 p-1">
+          <div role="radiogroup" aria-label="Situação" className="flex max-w-full flex-nowrap gap-1 overflow-x-auto rounded-full bg-grafite-100 p-1 [scrollbar-width:none] sm:flex-wrap">
             {FASES.map((f) => {
               const ativo = fase === f.valor
               const qtd = contar('fase', (r) => f.valor === 'todos' || faseDoRelato(r) === f.valor)
               return (
-                <button key={f.valor} type="button" role="radio" aria-checked={ativo} onClick={() => { setFase(f.valor); setSelecionado(null) }} className={`relative rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${ativo ? 'text-grafite-900' : 'text-grafite-500 hover:text-grafite-900'}`}>
+                <button key={f.valor} type="button" role="radio" aria-checked={ativo} onClick={() => { setFase(f.valor); setSelecionado(null) }} className={`relative shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${ativo ? 'text-grafite-900' : 'text-grafite-500 hover:text-grafite-900'}`}>
                   {ativo && <motion.span layoutId="fase-central" className="absolute inset-0 rounded-full bg-white shadow-sm" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
                   <span className="relative">
                     {f.rotulo} <span className="text-grafite-500">{qtd}</span>
@@ -161,7 +162,7 @@ export default function CentralRelatosPage() {
         </div>
 
         {/* Categorias */}
-        <div role="radiogroup" aria-label="Categoria" className="mt-4 flex flex-wrap gap-2">
+        <div role="radiogroup" aria-label="Categoria" className={`mt-4 ${LINHA_ROLAVEL}`}>
           <ChipFiltro ativo={categoria === 'todas'} onClick={() => setCategoria('todas')} qtd={contar('cat', () => true)}>
             Todas
           </ChipFiltro>
@@ -177,8 +178,8 @@ export default function CentralRelatosPage() {
         </div>
 
         {/* Urgência */}
-        <div role="radiogroup" aria-label="Urgência" className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="text-xs font-bold uppercase tracking-[0.12em] text-grafite-500">Urgência</span>
+        <div role="radiogroup" aria-label="Urgência" className={`mt-3 items-center ${LINHA_ROLAVEL}`}>
+          <span className="shrink-0 text-xs font-bold uppercase tracking-[0.12em] text-grafite-500">Urgência</span>
           <ChipFiltro ativo={urg === 'todas'} onClick={() => setUrg('todas')} qtd={contar('urg', () => true)}>
             Todas
           </ChipFiltro>
@@ -195,7 +196,7 @@ export default function CentralRelatosPage() {
 
       <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         {/* Fila: no computador tem altura própria e rola por dentro */}
-        <div className="min-w-0 lg:sticky lg:top-20 lg:flex lg:h-[calc(100vh-6.5rem)] lg:flex-col">
+        <div className="min-w-0 lg:sticky lg:top-20">
           <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
             <p className="text-sm text-grafite-500" aria-live="polite">
               <b className="text-grafite-900">{visiveis.length}</b> {visiveis.length === 1 ? 'relato' : 'relatos'} neste recorte
@@ -204,12 +205,12 @@ export default function CentralRelatosPage() {
               <kbd className="rounded bg-grafite-100 px-1.5 py-0.5 font-mono text-[10px]">↑</kbd> <kbd className="rounded bg-grafite-100 px-1.5 py-0.5 font-mono text-[10px]">↓</kbd> navegar · <kbd className="rounded bg-grafite-100 px-1.5 py-0.5 font-mono text-[10px]">Esc</kbd> fechar
             </p>
           </div>
-          <div className="relative lg:min-h-0 lg:flex-1">
+          <div className="relative">
             <div
               ref={listaRef}
               onScroll={aoRolar}
               tabIndex={-1}
-              className="rolagem-fina lg:h-full lg:overflow-y-auto lg:overscroll-contain lg:py-1 lg:pr-2 lg:[mask-image:linear-gradient(to_bottom,transparent,black_14px,black_calc(100%-28px),transparent)]"
+              className="rolagem-fina lg:max-h-[calc(100vh-9.5rem)] lg:overflow-y-auto lg:overscroll-contain lg:py-1 lg:pr-2 lg:[mask-image:linear-gradient(to_bottom,transparent,black_14px,black_calc(100%-28px),transparent)]"
             >
               {relatos === null ? (
                 <ul className="space-y-3" aria-busy>
@@ -294,11 +295,9 @@ export default function CentralRelatosPage() {
       {/* Celular: o detalhe vira uma folha por cima */}
       <AnimatePresence>
         {!desktop && aberto && (
-          <motion.div className="fixed inset-0 z-[2000] flex items-end bg-grafite-900/50 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelecionado(null)}>
-            <div className="max-h-[92vh] w-full overflow-y-auto rounded-t-[28px] [scrollbar-width:none]" onClick={(e) => e.stopPropagation()}>
-              <DetalheRelato relato={aberto} onFechar={() => setSelecionado(null)} onStatus={definirStatus} />
-            </div>
-          </motion.div>
+          <FolhaCelular onFechar={() => setSelecionado(null)}>
+            <DetalheRelato relato={aberto} onFechar={() => setSelecionado(null)} onStatus={definirStatus} />
+          </FolhaCelular>
         )}
       </AnimatePresence>
     </CentralShell>
@@ -314,7 +313,7 @@ function ChipFiltro({ ativo, desativado, cor, qtd, icone, ponto, onClick, childr
       disabled={desativado}
       onClick={onClick}
       style={ativo && cor ? { background: cor, borderColor: cor } : undefined}
-      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-semibold transition-all ${
+      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-sm font-semibold transition-all ${
         ativo ? (cor ? 'text-white shadow-md' : 'border-grafite-900 bg-grafite-900 text-white') : 'border-grafite-200 bg-white text-grafite-700 hover:-translate-y-0.5 hover:border-grafite-300 disabled:opacity-40 disabled:hover:translate-y-0'
       }`}
     >
