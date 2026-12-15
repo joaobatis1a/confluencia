@@ -56,9 +56,15 @@ export default function LoginPage() {
     <div className="grid min-h-[100svh] bg-grafite-50 lg:h-[100svh] lg:grid-cols-[1fr_1fr] lg:overflow-hidden">
       {/* Esquerda: escolha de conta */}
       <main className="flex flex-col px-6 py-8 sm:px-12 lg:h-[100svh] lg:overflow-y-auto lg:px-16 lg:py-10">
-        <Link to="/" className="flex items-center gap-2.5 font-heading text-xl font-extrabold text-grafite-900 lg:hidden">
-          <img src="/logo.png" alt="" className="h-10 w-10" /> Confluência
-        </Link>
+        {/* Topo: voltar no canto esquerdo, alinhado ao título; no celular a marca fica à direita */}
+        <div className="mx-auto flex min-h-10 w-full max-w-lg items-center justify-between">
+          <Link to="/" className="text-sm font-bold text-grafite-700 hover:underline">
+            ← Voltar para o início
+          </Link>
+          <Link to="/" className="flex items-center gap-2.5 font-heading text-xl font-extrabold text-grafite-900 lg:hidden">
+            <img src="/logo.png" alt="" className="h-10 w-10" /> Confluência
+          </Link>
+        </div>
 
         <div className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center py-8">
           <h1 className="font-heading text-[clamp(2.4rem,4.4vw,3.6rem)] font-extrabold leading-[1.02] tracking-[-0.03em] text-grafite-900">
@@ -93,9 +99,6 @@ export default function LoginPage() {
 
         </div>
 
-        <Link to="/" className="text-sm font-bold text-grafite-700 hover:underline lg:hidden">
-          ← Voltar para o início
-        </Link>
       </main>
 
       {/* Direita: o painel da marca, com as curvas de nível e as linhas que correm */}
@@ -114,9 +117,6 @@ export default function LoginPage() {
             Relate o que vê na rua, apoie vizinhos, vote nos projetos e acompanhe cada obra até a entrega.
           </p>
         </div>
-        <Link to="/" className="relative text-sm font-bold text-grafite-900 hover:underline">
-          ← Voltar para o início
-        </Link>
       </aside>
     </div>
   )
