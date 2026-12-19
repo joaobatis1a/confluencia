@@ -57,42 +57,42 @@ export interface FotoRegiao {
 // licença livre. O crédito aparece no card.
 const FOTO_DA_RPA: Record<number, FotoRegiao> = {
   1: {
-    url: 'https://upload.wikimedia.org/wikipedia/commons/2/24/Rua_da_Aurora_-_Recife%2C_Pernambuco%2C_Brasil.jpg',
+    url: '/fotos/Rua_da_Aurora_-_Recife-_Pernambuco-_Brasil.jpg',
     lugar: 'Rua da Aurora',
     autor: 'Guilherme Jófili',
     licenca: 'CC BY 2.0',
     fonte: 'https://commons.wikimedia.org/wiki/File:Rua_da_Aurora_-_Recife,_Pernambuco,_Brasil.jpg',
   },
   2: {
-    url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Avenida-norte-1.jpg/1280px-Avenida-norte-1.jpg',
+    url: '/fotos/Avenida-norte-1.jpg',
     lugar: 'Av. Norte',
     autor: 'Abmac',
     licenca: 'Domínio público',
     fonte: 'https://commons.wikimedia.org/wiki/File:Avenida-norte-1.jpg',
   },
   3: {
-    url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Parque_da_Jaqueira%2C_Recife.jpg/1280px-Parque_da_Jaqueira%2C_Recife.jpg',
+    url: '/fotos/Parque_da_Jaqueira-_Recife.jpg',
     lugar: 'Parque da Jaqueira',
     autor: 'Abdias Jr',
     licenca: 'CC BY 2.0',
     fonte: 'https://commons.wikimedia.org/wiki/File:Parque_da_Jaqueira,_Recife.jpg',
   },
   4: {
-    url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Instituto_Ricardo_Brennand_1.jpg/1280px-Instituto_Ricardo_Brennand_1.jpg',
+    url: '/fotos/Instituto_Ricardo_Brennand_1.jpg',
     lugar: 'Instituto Ricardo Brennand, Várzea',
     autor: 'Wilfredor',
     licenca: 'CC BY-SA 4.0',
     fonte: 'https://commons.wikimedia.org/wiki/File:Instituto_Ricardo_Brennand_1.jpg',
   },
   5: {
-    url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Torre_Zeppelindo_bairro_Jiquia_no_Recife%2C_a_%C3%BAnica_torre_para_atraca%C3%A7%C3%A3o_dos_dirig%C3%ADveis_Zeppelin_ainda_existente_no_mundo.jpg/1280px-Torre_Zeppelindo_bairro_Jiquia_no_Recife%2C_a_%C3%BAnica_torre_para_atraca%C3%A7%C3%A3o_dos_dirig%C3%ADveis_Zeppelin_ainda_existente_no_mundo.jpg',
+    url: '/fotos/Torre_Zeppelindo_bairro_Jiquia_no_Recife-_a_-nica_torre_para_atraca-o_dos_dirig-veis_Zeppelin_ainda_existente_no_mundo.jpg',
     lugar: 'Torre do Zeppelin, Jiquiá',
     autor: 'Hansfotos',
     licenca: 'CC BY-SA 4.0',
     fonte: 'https://commons.wikimedia.org/wiki/File:Torre_Zeppelindo_bairro_Jiquia_no_Recife,_a_%C3%BAnica_torre_para_atraca%C3%A7%C3%A3o_dos_dirig%C3%ADveis_Zeppelin_ainda_existente_no_mundo.jpg',
   },
   6: {
-    url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Boa_Viagem%2C_Recife_%2820150717-DSC05419%29.jpg/1280px-Boa_Viagem%2C_Recife_%2820150717-DSC05419%29.jpg',
+    url: '/fotos/Boa_Viagem-_Recife_-20150717-DSC05419-.jpg',
     lugar: 'Boa Viagem',
     autor: 'Matti Blume',
     licenca: 'CC BY-SA 4.0',

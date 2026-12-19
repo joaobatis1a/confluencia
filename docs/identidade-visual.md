@@ -36,7 +36,7 @@ Cada categoria tem uma cor própria no mapa e nos cartões (`features/feed/cores
 | Fonte | Token | Uso |
 |---|---|---|
 | Bricolage Grotesque | `font-heading` | Títulos, números grandes, botões. Peso 800 nos títulos |
-| Public Sans | `font-body` | Texto corrido, formulários |
+| Bricolage Grotesque | `font-body` | Texto corrido, formulários |
 | Instrument Serif itálico | `font-serif italic` | Só destaque de uma ou duas palavras ("tem *voz*", "o Recife *agora*") |
 
 ## Formas

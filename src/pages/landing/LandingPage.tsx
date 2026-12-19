@@ -259,7 +259,7 @@ interface FotoCidade {
 }
 
 const CAPIBARIBE_NOITE: FotoCidade = {
-  url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Rio_Capibaribe_%C3%A0_noite%2C_Recife_%28PE%29.jpg/1280px-Rio_Capibaribe_%C3%A0_noite%2C_Recife_%28PE%29.jpg',
+  url: '/fotos/Rio_Capibaribe_-_noite-_Recife_-PE-.jpg',
   local: 'Capibaribe à noite',
   autor: 'Marcos Elias de Oliveira Júnior',
   licenca: 'CC0',

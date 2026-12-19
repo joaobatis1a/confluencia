@@ -39,7 +39,7 @@ export interface ConteudoProjeto {
 }
 
 const RUA_DOS_JUDEUS_1855: Midia = {
-  url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Rua_dos_Judeus_%28Recife%29_cropped.jpg/1280px-Rua_dos_Judeus_%28Recife%29_cropped.jpg',
+  url: '/fotos/Rua_dos_Judeus_-Recife-_cropped.jpg',
   legenda: 'Rua dos Judeus (hoje Rua do Bom Jesus), 1855',
   autor: 'Augusto Stahl',
   licenca: 'Domínio público',
@@ -47,7 +47,7 @@ const RUA_DOS_JUDEUS_1855: Midia = {
 }
 
 const RUA_DO_BOM_JESUS_HOJE: Midia = {
-  url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Rua_do_Bom_Jesus_-_Recife_Antigo_-_Recife%2C_Pernambuco%2C_Brasil.jpg/1280px-Rua_do_Bom_Jesus_-_Recife_Antigo_-_Recife%2C_Pernambuco%2C_Brasil.jpg',
+  url: '/fotos/Rua_do_Bom_Jesus_-_Recife_Antigo_-_Recife-_Pernambuco-_Brasil.jpg',
   legenda: 'Rua do Bom Jesus, hoje',
   autor: 'A. Júnior',
   licenca: 'CC BY 2.0',
@@ -92,7 +92,7 @@ export const CONTEUDO_PROJETO: Record<'p1' | 'p2' | 'p4' | 'p5' | 'p6', Conteudo
     },
     galeria: [
       {
-        url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Inaugura%C3%A7%C3%A3o_das_obras_de_reforma_da_Pra%C3%A7a_da_Matriz_em_Am%C3%A9rico_de_Campos_-_52503963081.jpg/1280px-Inaugura%C3%A7%C3%A3o_das_obras_de_reforma_da_Pra%C3%A7a_da_Matriz_em_Am%C3%A9rico_de_Campos_-_52503963081.jpg',
+        url: '/fotos/Inaugura-o_das_obras_de_reforma_da_Pra-a_da_Matriz_em_Am-rico_de_Campos_-_52503963081.jpg',
         legenda: 'Início da obra — reforma de praça (Américo de Campos, SP)',
         autor: 'Governo do Estado de São Paulo',
         licenca: 'CC BY 2.0',
@@ -100,7 +100,7 @@ export const CONTEUDO_PROJETO: Record<'p1' | 'p2' | 'p4' | 'p5' | 'p6', Conteudo
         ilustrativa: true,
       },
       {
-        url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Canteiro_de_obras_pr%C3%B3ximo_ao_Largo_da_Miseric%C3%B3rdia%2C_Acervo_do_Instituto_Moreira_Salles.jpg/1280px-Canteiro_de_obras_pr%C3%B3ximo_ao_Largo_da_Miseric%C3%B3rdia%2C_Acervo_do_Instituto_Moreira_Salles.jpg',
+        url: '/fotos/Canteiro_de_obras_pr-ximo_ao_Largo_da_Miseric-rdia-_Acervo_do_Instituto_Moreira_Salles.jpg',
         legenda: 'Canteiro de obras — Largo da Misericórdia (acervo IMS)',
         autor: 'Instituto Moreira Salles',
         licenca: 'Domínio público',
@@ -108,7 +108,7 @@ export const CONTEUDO_PROJETO: Record<'p1' | 'p2' | 'p4' | 'p5' | 'p6', Conteudo
         ilustrativa: true,
       },
       {
-        url: 'https://upload.wikimedia.org/wikipedia/commons/c/c1/Reforma-da-pra%C3%A7a-da-alf%C3%A2nde.jpg',
+        url: '/fotos/Reforma-da-pra-a-da-alf-nde.jpg',
         legenda: 'Pavimentação — reforma da Praça da Alfândega',
         autor: 'Tetraktys',
         licenca: 'CC BY-SA 3.0',
