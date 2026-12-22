@@ -1,8 +1,7 @@
 import { useAuth } from './AuthContext'
-import { isSupabaseConfigured } from '../lib/supabase'
 
-/** Conta de órgão público verificado. Sem Supabase (modo demonstração) vale como gestor. */
+/** Conta de órgão público verificado (a conta de gestor da demonstração é uma delas). */
 export function useEhGestor() {
   const { profile } = useAuth()
-  return !isSupabaseConfigured || Boolean(profile?.institucional_verificado)
+  return Boolean(profile?.institucional_verificado)
 }
