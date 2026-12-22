@@ -52,7 +52,7 @@ Detalhes em [Limitações e próximos passos](docs/limitacoes-e-proximos-passos.
 
 - **O mapa do topo da landing é uma imagem.** O Recife em 3D é desenhado uma vez pelo script `scripts/gerar-mapa-hero.mjs`, e os relatos reais entram por cima, na posição certa, com uma conta de projeção. A landing não baixa o MapLibre.
 - **O mapa do Feed se ajusta ao aparelho.** Em celular simples ou com economia de dados, o mapa usa menos resolução, prédios só de perto e nada de animação contínua.
-- **As regras ficam no banco.** Voto, resposta oficial e anonimato são garantidos por funções e Row Level Security no Supabase, não só pela tela.
+- **As regras ficam no banco.** Voto, resposta oficial e anonimato são garantidos por funções e Row Level Security no Supabase, não só pela tela. No modo de demonstração não há banco, então essas regras não valem ali; ligar o Supabase as reativa.
 - **Uma visão por papel.** O mesmo endereço mostra o Feed para a moradora e a fila de relatos para o órgão.
 
 ## Stack
@@ -69,28 +69,39 @@ Detalhes em [Limitações e próximos passos](docs/limitacoes-e-proximos-passos.
 ## Requisitos
 
 - Node.js 24.16 e npm 11.13 (versões testadas)
-- Um projeto no Supabase, para o Feed e o login
+- Nenhum para a demonstração. Com o Supabase (opcional), um projeto gratuito
 
 ## Como rodar localmente
+
+Modo de demonstração (padrão, sem banco):
 
 ```bash
 git clone https://github.com/joaobatis1a/confluencia.git
 cd confluencia
 npm install
-cp .env.example .env.local
 npm run dev
 ```
 
-Preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` no `.env.local` e acesse `http://localhost:5173`. Sem o `.env.local`, Projetos abre em modo de demonstração, mas o Feed e o login precisam do banco.
+Acesse `http://localhost:5173`. Na tela Entrar, escolha a conta da moradora ou a do órgão. Os dados são de demonstração e voltam ao estado inicial ao recarregar a página.
 
-Para montar um banco do zero, aplique as migrations de `supabase/migrations/` em ordem (0001 a 0016) e depois os seeds `seed-social-demo.sql` e `seed_projetos.sql`. O passo a passo está em [supabase/README.md](supabase/README.md).
+### Conectar ao Supabase (opcional)
+
+Crie um projeto no Supabase e aplique as migrations de `supabase/migrations/` em ordem (0001 a 0016), depois os seeds `seed-social-demo.sql` e `seed_projetos.sql`. O passo a passo está em [supabase/README.md](supabase/README.md). Depois, copie `.env.example` para `.env.local` e preencha:
+
+```bash
+VITE_DATA_SOURCE=supabase
+VITE_SUPABASE_URL=https://xxxxxxxxxxxx.supabase.co
+VITE_SUPABASE_ANON_KEY=sua-chave-anonima
+```
+
+Sem `VITE_DATA_SOURCE=supabase`, o app fica no modo de demonstração.
 
 | Comando | O que faz |
 |---|---|
 | `npm run dev` | Servidor local |
 | `npm run lint` | Verificação com oxlint |
 | `npm run e2e` | Build e testes de ponta a ponta com Playwright |
-| `npm run test:rls` | Tenta burlar as regras do banco pela API, como moradora e como órgão |
+| `npm run test:rls` | Tenta burlar as regras do banco pela API, como moradora e como órgão (precisa do Supabase) |
 | `node scripts/gerar-mapa-hero.mjs` | Gera de novo as imagens do mapa da landing |
 
 ## Build / deploy
@@ -99,7 +110,7 @@ Para montar um banco do zero, aplique as migrations de `supabase/migrations/` em
 npm run build
 ```
 
-O resultado fica em `dist/`. O deploy é feito pela [Vercel](https://vercel.com) a cada merge na `main`, com preview por pull request. O `vercel.json` manda toda rota para o `index.html` e define os cabeçalhos de segurança e do service worker. Ficam fora do Git: `node_modules/`, `dist/`, `.env.local`, `test-results/` e `playwright-report/`.
+O resultado fica em `dist/`. O deploy é feito pela [Vercel](https://vercel.com) a cada merge na `main`, com preview por pull request. O `vercel.json` manda toda rota para o `index.html` e define os cabeçalhos de segurança e do service worker. Para o site de demonstração, a Vercel não precisa de variável. Com o Supabase, defina `VITE_DATA_SOURCE=supabase` e as duas `VITE_SUPABASE_*`. Ficam fora do Git: `node_modules/`, `dist/`, `.env.local`, `test-results/` e `playwright-report/`.
 
 ## Estrutura
 
@@ -128,7 +139,6 @@ confluencia/
 - ✅ Área do órgão e notificações
 - ✅ App instalável e uso sem internet
 - ✅ 53 testes de ponta a ponta passando
-- 🚧 Apresentação à banca na primeira semana de dezembro de 2026
 
 A documentação completa está em [docs/README.md](docs/README.md), com a [visão do produto](docs/visao-produto.md), o [guia de uso](docs/guia-de-uso.md), a [arquitetura](docs/arquitetura.md) e o [banco de dados](docs/banco-de-dados.md).
 
